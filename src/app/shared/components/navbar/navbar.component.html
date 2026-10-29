@@ -1,0 +1,149 @@
+<!-- ========== Barra superior ========== -->
+<header class="navbar">
+  <div class="nav-section left">
+    <div class="logo-button-wrap">
+      <button
+        type="button"
+        class="sidebar-toggle-btn"
+        aria-label="Abrir menú lateral"
+        [attr.aria-expanded]="sidebarOpen()"
+        (click)="toggleSidebar()">
+        <lucide-icon name="menu" [size]="22" />
+      </button>
+      <img
+        [src]="theme() === 'dark' ? '/logo2.png' : '/logo.png'"
+        alt="Acros Fit"
+        class="brand-logo" />
+      <span class="brand-name notranslate">cros Fit</span>
+    </div>
+  </div>
+
+  <div class="nav-section right">
+    @if (authSvc.isAuthenticated()) {
+      <div class="user-chip" [title]="authSvc.user()?.email">
+        <lucide-icon name="user-round" [size]="15" class="user-chip-icon" />
+        <span class="user-chip-role">{{ authSvc.role() }}</span>
+      </div>
+      <button
+        type="button"
+        class="nav-auth-btn nav-auth-btn-logout"
+        (click)="logout()"
+        title="Cerrar sesión"
+        aria-label="Cerrar sesión">
+        <lucide-icon name="log-out" [size]="18" />
+      </button>
+    } @else {
+      <a routerLink="/auth/login" class="nav-auth-btn nav-auth-btn-login" title="Iniciar sesión">
+        <lucide-icon name="log-in" [size]="15" />
+        <span>Iniciar sesión</span>
+      </a>
+      <a routerLink="/auth/register" class="nav-auth-btn nav-auth-btn-register" title="Crear cuenta en 3 perfiles">
+        <lucide-icon name="user-plus" [size]="15" />
+        <span>Registrarse</span>
+      </a>
+    }
+
+    <button
+      type="button"
+      class="theme-toggle"
+      [attr.aria-label]="theme() === 'dark' ? 'Activar modo claro' : 'Activar modo oscuro'"
+      (click)="toggleTheme()">
+      @if (theme() === 'dark') {
+        <lucide-icon name="sun" [size]="20" class="theme-icon" />
+      } @else {
+        <lucide-icon name="moon" [size]="20" class="theme-icon" />
+      }
+    </button>
+  </div>
+</header>
+
+<!-- ========== Overlay ========== -->
+@if (sidebarOpen()) {
+  <div class="sidebar-overlay" (click)="closeSidebar()"></div>
+}
+
+<!-- ========== Sidebar lateral ========== -->
+<aside
+  #sidebarRef
+  class="sidebar-aside"
+  [class.open]="sidebarOpen()"
+  [attr.aria-hidden]="!sidebarOpen()"
+  [attr.inert]="sidebarOpen() ? null : ''"
+  role="navigation"
+  aria-label="Menú principal">
+  <div class="sidebar-header-internal">
+    <div class="logo-button-wrap">
+      <img
+        [src]="theme() === 'dark' ? '/logo2.png' : '/logo.png'"
+        alt="Acros Fit"
+        class="brand-logo large" />
+      <span class="brand-name-sidebar notranslate">cros Fit</span>
+    </div>
+    <button
+      type="button"
+      class="sidebar-close-btn"
+      aria-label="Cerrar menú lateral"
+      (click)="closeSidebar()">
+      <lucide-icon name="x" [size]="20" />
+    </button>
+  </div>
+
+  <div class="sidebar-divider">
+    <div class="sidebar-line"></div>
+  </div>
+
+  <nav class="sidebar-nav">
+    @if (authSvc.isAuthenticated()) {
+      <div class="sidebar-user-card">
+        <div class="sidebar-user-avatar">
+          <lucide-icon name="user-round" [size]="18" />
+        </div>
+        <div class="sidebar-user-info">
+          <span class="sidebar-user-name">{{ authSvc.user()?.name || authSvc.user()?.email }}</span>
+          <span class="sidebar-user-role-badge">{{ authSvc.role() }}</span>
+        </div>
+      </div>
+    }
+
+    <a routerLink="/" routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+        class="sidebar-link" (click)="closeSidebar()">
+        <span class="link-num">-</span> Inicio
+    </a>
+
+    @if (authSvc.isAuthenticated()) {
+      <a routerLink="/dashboard" routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: true }"
+          class="sidebar-link" (click)="closeSidebar()">
+          <span class="link-num">-</span> Panel
+      </a>
+      <a routerLink="/onboarding" routerLinkActive="active"
+          class="sidebar-link" (click)="closeSidebar()">
+          <span class="link-num">-</span> Onboarding
+      </a>
+      <a routerLink="/profile" routerLinkActive="active"
+          class="sidebar-link" (click)="closeSidebar()">
+          <span class="link-num">-</span> Perfil
+      </a>
+      <button type="button" class="sidebar-link sidebar-logout-btn" (click)="logout()">
+        <lucide-icon name="log-out" [size]="18" />
+        <span>Cerrar sesión</span>
+      </button>
+    } @else {
+      <a routerLink="/auth/login" routerLinkActive="active"
+          class="sidebar-link sidebar-login-link" (click)="closeSidebar()">
+          <lucide-icon name="log-in" [size]="18" />
+          <span>Iniciar sesión</span>
+      </a>
+      <a routerLink="/auth/register" routerLinkActive="active"
+          class="sidebar-link sidebar-register-link" (click)="closeSidebar()">
+          <lucide-icon name="user-plus" [size]="18" />
+          <span>Crear cuenta (3 perfiles)</span>
+      </a>
+    }
+  </nav>
+
+  <div class="sidebar-footer">
+    <p><span class="notranslate">ACROS FIT</span> © 2026</p>
+  </div>
+</aside>

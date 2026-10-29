@@ -1,0 +1,325 @@
+<main class="auth-page">
+
+  <!-- Panel izquierdo: branding -->
+  <aside class="auth-brand" aria-hidden="true">
+    <div class="auth-brand-inner">
+      <div class="auth-brand-logo">
+        <img src="/logo2.png" alt="Acros Fit" class="brand-logo-img" />
+        <span class="brand-logo-name notranslate">Acros Fit</span>
+      </div>
+
+      <div class="auth-brand-quote">
+        <p class="brand-quote-text">
+          "Un mismo espacio para coordinar el acompañamiento, cuidando la privacidad y el contexto real de la persona."
+        </p>
+      </div>
+
+      <div class="auth-brand-features">
+        <div class="brand-feature">
+          <lucide-icon name="shield-check" [size]="18" />
+          <span>Sin diagnósticos automáticos</span>
+        </div>
+        <div class="brand-feature">
+          <lucide-icon name="lock" [size]="18" />
+          <span>Datos mínimos y consentidos</span>
+        </div>
+        <div class="brand-feature">
+          <lucide-icon name="accessibility" [size]="18" />
+          <span>Accesible por diseño</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Panel derecho: formulario -->
+  <section class="auth-form-panel">
+    <div class="auth-form-container">
+
+      <!-- Volver a inicio -->
+      <a routerLink="/" class="auth-back-link" aria-label="Volver a la página de inicio">
+        <lucide-icon name="arrow-left" [size]="16" />
+        <span>Inicio</span>
+      </a>
+
+      <!-- Tabs Login / Registro -->
+      <div class="auth-tabs" role="tablist">
+        <button
+          id="tab-login"
+          type="button"
+          role="tab"
+          class="auth-tab"
+          [class.active]="isLogin()"
+          [attr.aria-selected]="isLogin()"
+          aria-controls="panel-login"
+          (click)="switchTab('login')">
+          Iniciar sesión
+        </button>
+        <button
+          id="tab-register"
+          type="button"
+          role="tab"
+          class="auth-tab"
+          [class.active]="isRegister()"
+          [attr.aria-selected]="isRegister()"
+          aria-controls="panel-register"
+          (click)="switchTab('register')">
+          Crear cuenta (3 perfiles)
+        </button>
+      </div>
+
+      <!-- Acceso Rápido Demostración (3 Perfiles) -->
+      <div class="auth-demo-box">
+        <span class="auth-demo-label">
+          <lucide-icon name="sparkles" [size]="14" />
+          Probar directamente con cualquiera de los 3 roles:
+        </span>
+        <div class="auth-demo-btns">
+          <button type="button" class="btn-demo-role client" (click)="loginDemo('client')" title="Entrar como Persona Asesorada (Laura)">
+            <lucide-icon name="user-round" [size]="14" />
+            <span>Persona Asesorada</span>
+          </button>
+          <button type="button" class="btn-demo-role trainer" (click)="loginDemo('trainer')" title="Entrar como Entrenador (Marcos)">
+            <lucide-icon name="dumbbell" [size]="14" />
+            <span>Entrenador/a</span>
+          </button>
+          <button type="button" class="btn-demo-role nutritionist" (click)="loginDemo('nutritionist')" title="Entrar como Nutricionista (Elena)">
+            <lucide-icon name="apple" [size]="14" />
+            <span>Nutricionista</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mensaje de error global -->
+      @if (errorMessage()) {
+        <div class="auth-error" role="alert" aria-live="polite">
+          <lucide-icon name="triangle-alert" [size]="16" />
+          <span>{{ errorMessage() }}</span>
+        </div>
+      }
+
+      <!-- ===== PANEL LOGIN ===== -->
+      @if (isLogin()) {
+        <div id="panel-login" role="tabpanel" aria-labelledby="tab-login">
+          <h1 class="auth-title">Bienvenido de nuevo</h1>
+          <p class="auth-subtitle">Accede a tu espacio de acompañamiento.</p>
+
+          <form [formGroup]="loginForm" (ngSubmit)="onLogin()" novalidate class="auth-form" id="login-form">
+
+            <!-- Email -->
+            <div class="form-group">
+              <label for="login-email" class="form-label">Correo electrónico</label>
+              <input
+                id="login-email"
+                type="email"
+                formControlName="email"
+                class="form-input"
+                [class.error]="hasError(loginForm, 'email', 'required') || hasError(loginForm, 'email', 'email')"
+                autocomplete="email"
+                placeholder="tu@email.com"
+                aria-required="true"
+                [attr.aria-invalid]="hasError(loginForm, 'email', 'required') || hasError(loginForm, 'email', 'email')"
+                aria-describedby="login-email-error" />
+              @if (hasError(loginForm, 'email', 'required')) {
+                <p id="login-email-error" class="form-error" role="alert">El email es obligatorio.</p>
+              } @else if (hasError(loginForm, 'email', 'email')) {
+                <p id="login-email-error" class="form-error" role="alert">Introduce un email válido.</p>
+              }
+            </div>
+
+            <!-- Contraseña -->
+            <div class="form-group">
+              <label for="login-password" class="form-label">Contraseña</label>
+              <div class="form-input-wrapper">
+                <input
+                  id="login-password"
+                  [type]="showPassword() ? 'text' : 'password'"
+                  formControlName="password"
+                  class="form-input has-suffix"
+                  [class.error]="hasError(loginForm, 'password', 'required') || hasError(loginForm, 'password', 'minlength')"
+                  autocomplete="current-password"
+                  placeholder="••••••••"
+                  aria-required="true"
+                  [attr.aria-invalid]="hasError(loginForm, 'password', 'required') || hasError(loginForm, 'password', 'minlength')"
+                  aria-describedby="login-password-error" />
+                <button
+                  type="button"
+                  class="form-input-suffix"
+                  [attr.aria-label]="showPassword() ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+                  (click)="togglePassword()">
+                  <lucide-icon [name]="showPassword() ? 'eye-off' : 'eye'" [size]="18" />
+                </button>
+              </div>
+              @if (hasError(loginForm, 'password', 'required')) {
+                <p id="login-password-error" class="form-error" role="alert">La contraseña es obligatoria.</p>
+              } @else if (hasError(loginForm, 'password', 'minlength')) {
+                <p id="login-password-error" class="form-error" role="alert">Mínimo 8 caracteres.</p>
+              }
+            </div>
+
+            <!-- Submit -->
+            <button
+              id="btn-login-submit"
+              type="submit"
+              class="auth-submit-btn"
+              [disabled]="isLoading()"
+              [attr.aria-busy]="isLoading()">
+              @if (isLoading()) {
+                <span class="btn-spinner" aria-hidden="true"></span>
+                <span>Entrando…</span>
+              } @else {
+                <span>Iniciar sesión</span>
+                <lucide-icon name="arrow-right" [size]="18" />
+              }
+            </button>
+
+          </form>
+
+          <p class="auth-switch-text">
+            ¿Aún no tienes cuenta?
+            <button type="button" class="auth-switch-link" (click)="switchTab('register')">
+              Crear cuenta
+            </button>
+          </p>
+        </div>
+      }
+
+      <!-- ===== PANEL REGISTRO ===== -->
+      @if (isRegister()) {
+        <div id="panel-register" role="tabpanel" aria-labelledby="tab-register">
+          <h1 class="auth-title">Crea tu cuenta</h1>
+          <p class="auth-subtitle">Elige tu perfil y empieza el proceso de acompañamiento.</p>
+
+          <form [formGroup]="registerForm" (ngSubmit)="onRegister()" novalidate class="auth-form" id="register-form">
+
+            <!-- Nombre -->
+            <div class="form-group">
+              <label for="reg-name" class="form-label">Nombre completo</label>
+              <input
+                id="reg-name"
+                type="text"
+                formControlName="name"
+                class="form-input"
+                [class.error]="hasError(registerForm, 'name', 'required') || hasError(registerForm, 'name', 'minlength')"
+                autocomplete="name"
+                placeholder="Tu nombre"
+                aria-required="true"
+                [attr.aria-invalid]="hasError(registerForm, 'name', 'required') || hasError(registerForm, 'name', 'minlength')"
+                aria-describedby="reg-name-error" />
+              @if (hasError(registerForm, 'name', 'required')) {
+                <p id="reg-name-error" class="form-error" role="alert">El nombre es obligatorio.</p>
+              } @else if (hasError(registerForm, 'name', 'minlength')) {
+                <p id="reg-name-error" class="form-error" role="alert">Mínimo 2 caracteres.</p>
+              }
+            </div>
+
+            <!-- Email -->
+            <div class="form-group">
+              <label for="reg-email" class="form-label">Correo electrónico</label>
+              <input
+                id="reg-email"
+                type="email"
+                formControlName="email"
+                class="form-input"
+                [class.error]="hasError(registerForm, 'email', 'required') || hasError(registerForm, 'email', 'email')"
+                autocomplete="email"
+                placeholder="tu@email.com"
+                aria-required="true"
+                [attr.aria-invalid]="hasError(registerForm, 'email', 'required') || hasError(registerForm, 'email', 'email')"
+                aria-describedby="reg-email-error" />
+              @if (hasError(registerForm, 'email', 'required')) {
+                <p id="reg-email-error" class="form-error" role="alert">El email es obligatorio.</p>
+              } @else if (hasError(registerForm, 'email', 'email')) {
+                <p id="reg-email-error" class="form-error" role="alert">Introduce un email válido.</p>
+              }
+            </div>
+
+            <!-- Contraseña -->
+            <div class="form-group">
+              <label for="reg-password" class="form-label">Contraseña</label>
+              <div class="form-input-wrapper">
+                <input
+                  id="reg-password"
+                  [type]="showPassword() ? 'text' : 'password'"
+                  formControlName="password"
+                  class="form-input has-suffix"
+                  [class.error]="hasError(registerForm, 'password', 'required') || hasError(registerForm, 'password', 'minlength')"
+                  autocomplete="new-password"
+                  placeholder="Mínimo 8 caracteres"
+                  aria-required="true"
+                  [attr.aria-invalid]="hasError(registerForm, 'password', 'required') || hasError(registerForm, 'password', 'minlength')"
+                  aria-describedby="reg-password-error reg-password-hint" />
+                <button
+                  type="button"
+                  class="form-input-suffix"
+                  [attr.aria-label]="showPassword() ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+                  (click)="togglePassword()">
+                  <lucide-icon [name]="showPassword() ? 'eye-off' : 'eye'" [size]="18" />
+                </button>
+              </div>
+              <p id="reg-password-hint" class="form-hint">Usa al menos 8 caracteres.</p>
+              @if (hasError(registerForm, 'password', 'required')) {
+                <p id="reg-password-error" class="form-error" role="alert">La contraseña es obligatoria.</p>
+              } @else if (hasError(registerForm, 'password', 'minlength')) {
+                <p id="reg-password-error" class="form-error" role="alert">Mínimo 8 caracteres.</p>
+              }
+            </div>
+
+            <!-- Selector de rol -->
+            <fieldset class="form-group role-fieldset">
+              <legend class="form-label">¿Cuál es tu perfil?</legend>
+              <div class="role-options">
+                @for (r of roles; track r.value) {
+                  <label
+                    class="role-option"
+                    [class.selected]="registerForm.get('role')?.value === r.value"
+                    [for]="'role-' + r.value">
+                    <input
+                      [id]="'role-' + r.value"
+                      type="radio"
+                      formControlName="role"
+                      [value]="r.value"
+                      class="role-radio" />
+                    <span class="role-option-label">{{ r.label }}</span>
+                    <span class="role-option-desc">{{ r.description }}</span>
+                  </label>
+                }
+              </div>
+            </fieldset>
+
+            <!-- Aviso de datos -->
+            <p class="auth-data-notice">
+              <lucide-icon name="info" [size]="14" />
+              Solo recogemos el email, contraseña y perfil para crear tu cuenta. El contexto de acompañamiento se recoge en el paso de incorporación.
+            </p>
+
+            <!-- Submit -->
+            <button
+              id="btn-register-submit"
+              type="submit"
+              class="auth-submit-btn"
+              [disabled]="isLoading()"
+              [attr.aria-busy]="isLoading()">
+              @if (isLoading()) {
+                <span class="btn-spinner" aria-hidden="true"></span>
+                <span>Creando cuenta…</span>
+              } @else {
+                <span>Crear cuenta</span>
+                <lucide-icon name="arrow-right" [size]="18" />
+              }
+            </button>
+
+          </form>
+
+          <p class="auth-switch-text">
+            ¿Ya tienes cuenta?
+            <button type="button" class="auth-switch-link" (click)="switchTab('login')">
+              Iniciar sesión
+            </button>
+          </p>
+        </div>
+      }
+
+    </div>
+  </section>
+
+</main>

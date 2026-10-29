@@ -1,0 +1,299 @@
+<!-- ========== HERO CARRUSEL ========== -->
+<section
+  class="hero"
+  (mouseenter)="pauseAutoPlay()"
+  (mouseleave)="resumeAutoPlay()">
+
+  @for (slide of slides(); track slide.id; let i = $index) {
+    <div class="hero-slide" [class.active]="i === currentSlide()">
+      <div class="hero-slide-bg" [style.background-image]="safeUrl(slide.background)"></div>
+      <div class="hero-slide-overlay"></div>
+
+      <div class="hero-slide-content">
+        <p class="eyebrow">{{ slide.eyebrow }}</p>
+        <h1 class="hero-title">{{ slide.title }}</h1>
+        <div class="hero-divider"></div>
+        <p class="hero-description">{{ slide.description }}</p>
+        <div class="hero-cta-group">
+          @if (slide.ctaFragment) {
+            <a
+              class="hero-cta"
+              [routerLink]="slide.ctaLink"
+              [fragment]="slide.ctaFragment">
+              {{ slide.ctaLabel }}
+              <lucide-icon name="arrow-right" [size]="18" />
+            </a>
+          } @else {
+            <a class="hero-cta" [routerLink]="slide.ctaLink">
+              {{ slide.ctaLabel }}
+              <lucide-icon name="arrow-right" [size]="18" />
+            </a>
+          }
+          <a class="hero-cta-secondary" routerLink="/auth/login">
+            <lucide-icon name="log-in" [size]="16" />
+            <span>Acceder</span>
+          </a>
+          <a class="hero-cta-secondary register" routerLink="/auth/register">
+            <lucide-icon name="user-plus" [size]="16" />
+            <span>Registrarse</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  }
+
+  <div class="hero-arrows">
+    <button type="button" class="arrow" aria-label="Slide anterior" (click)="prevSlide()">
+      <lucide-icon name="arrow-left" [size]="28" />
+    </button>
+    <button type="button" class="arrow" aria-label="Slide siguiente" (click)="nextSlide()">
+      <lucide-icon name="arrow-right" [size]="28" />
+    </button>
+  </div>
+
+  <div class="hero-dots" role="tablist">
+    @for (slide of slides(); track slide.id; let i = $index) {
+      <button
+        type="button"
+        class="dot"
+        [class.active]="i === currentSlide()"
+        [attr.aria-label]="'Ir al slide ' + (i + 1)"
+        [attr.aria-selected]="i === currentSlide()"
+        role="tab"
+        (click)="goToSlide(i)">
+      </button>
+    }
+  </div>
+</section>
+
+<!-- ========== HIGHLIGHTS SLIDER (estilo 3D referencia) ========== -->
+<section class="highlights-section" id="capabilities">
+  <header class="section-header">
+    <span class="section-tag">Capacidades</span>
+    <h2 class="section-title">Lo que hace diferente a Acros Fit</h2>
+    <p class="section-lead">
+      Un mismo espacio para coordinar el acompañamiento, cuidando la privacidad y el contexto real de la persona.
+    </p>
+  </header>
+
+  <div class="highlights-slider-wrapper">
+    @for (item of highlights(); track item.id) {
+      <article class="highlight-card-modern">
+        <div class="highlight-card-inner">
+          <div class="highlight-card-bg" [style.background-image]="safeUrl(item.image)"></div>
+          <div class="highlight-card-overlay"></div>
+          <div class="highlight-card-content">
+            <span class="highlight-eyebrow">{{ item.eyebrow }}</span>
+            <h3 class="highlight-title">{{ item.title }}</h3>
+            <p class="highlight-description">{{ item.description }}</p>
+          </div>
+        </div>
+      </article>
+    }
+  </div>
+</section>
+
+<!-- ========== CATÁLOGO DUAL ========== -->
+<section class="catalog-section" id="catalogo">
+  <a class="catalog-box catalog-women" routerLink="/onboarding">
+    <div class="catalog-bg" [style.background-image]="safeUrl('/woman-catalog.png')"></div>
+    <div class="catalog-overlay"></div>
+    <div class="catalog-content">
+      <span class="catalog-tag">Persona asesorada</span>
+      <h2 class="catalog-title">Inicia tu<br>acompañamiento</h2>
+      <div class="catalog-cta">
+        Comenzar
+        <lucide-icon name="arrow-right" [size]="18" />
+      </div>
+    </div>
+  </a>
+
+  <a class="catalog-box catalog-men" routerLink="/auth/register">
+    <div class="catalog-bg" [style.background-image]="safeUrl('/explore-men.png')"></div>
+    <div class="catalog-overlay"></div>
+    <div class="catalog-content">
+      <span class="catalog-tag">Profesionales</span>
+      <h2 class="catalog-title">Únete como<br>profesional</h2>
+      <div class="catalog-cta">
+        Registrarse
+        <lucide-icon name="arrow-right" [size]="18" />
+      </div>
+    </div>
+  </a>
+</section>
+
+<!-- ========== CÓMO FUNCIONA ========== -->
+<section class="how-it-works" id="how-it-works">
+  <header class="section-header">
+    <span class="section-tag">Cómo funciona</span>
+    <h2 class="section-title">Un ciclo de acompañamiento claro y trazable</h2>
+    <p class="section-lead">
+      Cuatro pasos que conectan tu contexto con las decisiones de los profesionales que te acompañan.
+    </p>
+  </header>
+
+  <div class="steps-grid">
+    <article class="step-card">
+      <div class="step-icon">
+        <lucide-icon name="user-round-plus" [size]="28" />
+      </div>
+      <span class="step-number">01</span>
+      <h3>Incorporación</h3>
+      <p>Comparte objetivos, preferencias, disponibilidad y actividad declarada con consentimiento claro.</p>
+    </article>
+
+    <article class="step-card">
+      <div class="step-icon">
+        <lucide-icon name="users" [size]="28" />
+      </div>
+      <span class="step-number">02</span>
+      <h3>Propuesta de profesionales</h3>
+      <p>Recibe candidatos elegibles según especialidad, idioma y disponibilidad. Acepta, declina o pide otra propuesta.</p>
+    </article>
+
+    <article class="step-card">
+      <div class="step-icon">
+        <lucide-icon name="layers" [size]="28" />
+      </div>
+      <span class="step-number">03</span>
+      <h3>Plan coordinado</h3>
+      <p>Entrenamiento y nutrición trabajan sobre la misma información. Cada aportación queda registrada con autoría.</p>
+    </article>
+
+    <article class="step-card">
+      <div class="step-icon">
+        <lucide-icon name="refresh-cw" [size]="28" />
+      </div>
+      <span class="step-number">04</span>
+      <h3>Revisiones periódicas</h3>
+      <p>Comunica avances y dificultades. Los profesionales acuerdan ajustes contigo y conservan el historial.</p>
+    </article>
+  </div>
+</section>
+
+<!-- ========== PARA QUIÉN ========== -->
+<section class="roles" id="roles">
+  <header class="section-header">
+    <span class="section-tag">Para quién</span>
+    <h2 class="section-title">Tres perfiles, un mismo objetivo</h2>
+    <p class="section-lead">
+      Acros Fit está diseñado alrededor de la colaboración entre quienes reciben el acompañamiento y quienes lo proporcionan.
+    </p>
+  </header>
+
+  <div class="roles-grid">
+    <article class="role-card">
+      <div class="role-icon">
+        <lucide-icon name="user-round" [size]="32" />
+      </div>
+      <h3>Persona asesorada</h3>
+      <p class="role-tagline">Tú defines el punto de partida.</p>
+      <ul>
+        <li>Compartes objetivos, preferencias y disponibilidad</li>
+        <li>Revisas y aceptas las propuestas de profesionales</li>
+        <li>Comunicas avances y barreras en cada revisión</li>
+        <li>Decides sobre las pautas que se te proponen</li>
+      </ul>
+    </article>
+
+    <article class="role-card">
+      <div class="role-icon">
+        <lucide-icon name="dumbbell" [size]="32" />
+      </div>
+      <h3>Entrenador/a</h3>
+      <p class="role-tagline">Acompaña el componente de actividad física.</p>
+      <ul>
+        <li>Revisa el contexto y la actividad declarada</li>
+        <li>Propone y ajusta el componente de entrenamiento</li>
+        <li>Coordina con el profesional de nutrición</li>
+        <li>Registra cambios con motivo y autoría</li>
+      </ul>
+    </article>
+
+    <article class="role-card">
+      <div class="role-icon">
+        <lucide-icon name="apple" [size]="32" />
+      </div>
+      <h3>Profesional de nutrición</h3>
+      <p class="role-tagline">Aporta dentro de su ámbito profesional.</p>
+      <ul>
+        <li>Revisa información pertinente del contexto</li>
+        <li>Prepara y ajusta pautas dentro de su competencia</li>
+        <li>Coordina con el/la entrenador/a</li>
+        <li>Conserva responsabilidad sobre sus decisiones</li>
+      </ul>
+    </article>
+  </div>
+</section>
+
+<!-- ========== COMPROMISO ========== -->
+<section class="commitment" id="commitment">
+  <header class="section-header">
+    <span class="section-tag">Nuestro compromiso</span>
+    <h2 class="section-title">Límites claros desde el diseño</h2>
+  </header>
+
+  <div class="commitment-grid">
+    <div class="commitment-item">
+      <div class="commitment-icon">
+        <lucide-icon name="shield-check" [size]="26" />
+      </div>
+      <h3>Sin diagnósticos automáticos</h3>
+      <p>Acros Fit no emite diagnósticos ni prescribe pautas de forma autónoma. Las decisiones clínicas corresponden a los profesionales responsables.</p>
+    </div>
+
+    <div class="commitment-item">
+      <div class="commitment-icon">
+        <lucide-icon name="lock" [size]="26" />
+      </div>
+      <h3>Datos mínimos y consentidos</h3>
+      <p>Solo recogemos los datos necesarios. La información de salud se trata con finalidad clara, consentimiento y acceso según rol.</p>
+    </div>
+
+    <div class="commitment-item">
+      <div class="commitment-icon">
+        <lucide-icon name="accessibility" [size]="26" />
+      </div>
+      <h3>Diseñado para ser accesible</h3>
+      <p>Tomamos WCAG 2.2 AA como objetivo de referencia: contraste, foco, etiquetas, teclado y uso responsive se verifican en cada iteración.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ========== FOOTER ========== -->
+<footer class="site-footer">
+  <div class="footer-content">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <img
+          [src]="theme() === 'dark' ? '/logo2.png' : '/logo.png'"
+          alt="Acros Fit"
+          class="footer-logo" />
+        <span class="footer-brand-name notranslate">Acros Fit</span>
+        <p class="footer-mission">
+          Coordinación contextual entre personas asesoradas, entrenadores y profesionales de nutrición.
+        </p>
+      </div>
+
+      <div class="footer-links">
+        <div class="footer-col">
+          <h4>Producto</h4>
+          <a routerLink="/dashboard">Panel</a>
+          <a routerLink="/onboarding">Onboarding</a>
+          <a routerLink="/profile">Perfil</a>
+        </div>
+        <div class="footer-col">
+          <h4>Proyecto</h4>
+          <a href="#capabilities">Capacidades</a>
+          <a href="#how-it-works">Cómo funciona</a>
+          <a href="#commitment">Compromiso</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <p>© 2026 <span class="notranslate">Acros Fit</span> · Proyecto de Trabajo Final de Máster (UOC)</p>
+      <p class="footer-legal">Datos de demostración · Sin diagnósticos ni prescripciones automáticas</p>
+    </div>
+  </div>
+</footer>

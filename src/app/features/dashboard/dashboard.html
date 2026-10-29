@@ -1,0 +1,405 @@
+<div class="dashboard-container">
+
+  <!-- Header de Bienvenida & Resumen -->
+  <header class="dash-header">
+    <div class="dash-welcome">
+      <div class="user-avatar-badge">{{ currentUser().avatarInitial }}</div>
+      <div>
+        <div class="role-pill">
+          <lucide-icon name="shield-check" [size]="14" />
+          <span>{{ currentUser().role === 'client' ? 'Persona Asesorada' : currentUser().role }}</span>
+        </div>
+        <h1 class="dash-title">Hola, {{ currentUser().name }}</h1>
+        <p class="dash-subtitle">
+          Semana 4 de 12 · <strong>Plan Coordinado Activo</strong>
+        </p>
+      </div>
+    </div>
+
+    <div class="dash-actions">
+      <button type="button" class="btn-checkin" (click)="openCheckIn()">
+        <lucide-icon name="activity" [size]="18" />
+        <span>Hacer Check-in Semanal</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Métricas Rápidas -->
+  <section class="metrics-grid" aria-label="Métricas de acompañamiento">
+    <article class="metric-card">
+      <div class="metric-icon adherence">
+        <lucide-icon name="circle-check" [size]="22" />
+      </div>
+      <div class="metric-content">
+        <span class="metric-label">Adherencia Acordada</span>
+        <strong class="metric-value">85%</strong>
+        <span class="metric-hint">Semana 4 en marcha</span>
+      </div>
+    </article>
+
+    <article class="metric-card">
+      <div class="metric-icon sessions">
+        <lucide-icon name="dumbbell" [size]="22" />
+      </div>
+      <div class="metric-content">
+        <span class="metric-label">Sesiones de Actividad</span>
+        <strong class="metric-value">1 / 3</strong>
+        <span class="metric-hint">Próxima: Miércoles (35 min)</span>
+      </div>
+    </article>
+
+    <article class="metric-card">
+      <div class="metric-icon consensus">
+        <lucide-icon name="refresh-cw" [size]="22" />
+      </div>
+      <div class="metric-content">
+        <span class="metric-label">Ajustes por Consenso</span>
+        <strong class="metric-value">3 cambios</strong>
+        <span class="metric-hint">100% trazados y aprobados</span>
+      </div>
+    </article>
+
+    <article class="metric-card">
+      <div class="metric-icon energy">
+        <lucide-icon name="flame" [size]="22" />
+      </div>
+      <div class="metric-content">
+        <span class="metric-label">Sensación de Energía</span>
+        <strong class="metric-value">4.0 / 5</strong>
+        <span class="metric-hint">+0.5 vs. semana anterior</span>
+      </div>
+    </article>
+  </section>
+
+  <!-- Tarjeta de Coordinación Tripartita: Tu Equipo -->
+  <section class="team-coordination-section" aria-label="Equipo de acompañamiento">
+    <div class="section-badge-header">
+      <div class="badge-tag">
+        <lucide-icon name="users" [size]="16" />
+        <span>Eje Multiprofesional</span>
+      </div>
+      <span class="sync-status-indicator">
+        <span class="dot-pulse"></span>
+        Sincronización activa entre perfiles
+      </span>
+    </div>
+
+    <div class="team-grid">
+      <!-- Tarjeta Entrenador -->
+      <article class="pro-card">
+        <div class="pro-header">
+          <div class="pro-avatar trainer">{{ team().trainer.avatar }}</div>
+          <div>
+            <h2 class="pro-name">{{ team().trainer.name }}</h2>
+            <span class="pro-role">{{ team().trainer.role }}</span>
+          </div>
+        </div>
+        <p class="pro-specialty">{{ team().trainer.specialty }}</p>
+        <div class="pro-footer">
+          <span class="pro-sync-time">
+            <lucide-icon name="clock" [size]="14" />
+            Último ajuste: {{ team().trainer.lastCoordination }}
+          </span>
+          <span class="pro-pill trainer-pill">{{ team().trainer.activeStatus }}</span>
+        </div>
+      </article>
+
+      <!-- Tarjeta Nutricionista -->
+      <article class="pro-card">
+        <div class="pro-header">
+          <div class="pro-avatar nutritionist">{{ team().nutritionist.avatar }}</div>
+          <div>
+            <h2 class="pro-name">{{ team().nutritionist.name }}</h2>
+            <span class="pro-role">{{ team().nutritionist.role }}</span>
+          </div>
+        </div>
+        <p class="pro-specialty">{{ team().nutritionist.specialty }}</p>
+        <div class="pro-footer">
+          <span class="pro-sync-time">
+            <lucide-icon name="clock" [size]="14" />
+            Último ajuste: {{ team().nutritionist.lastCoordination }}
+          </span>
+          <span class="pro-pill nutritionist-pill">{{ team().nutritionist.activeStatus }}</span>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- Pestañas de Navegación del Plan -->
+  <nav class="plan-tabs" aria-label="Secciones del plan coordinado">
+    <button
+      type="button"
+      class="tab-btn"
+      [class.active]="activeTab() === 'workout'"
+      (click)="activeTab.set('workout')">
+      <lucide-icon name="dumbbell" [size]="18" />
+      <span>Actividad Física</span>
+    </button>
+    <button
+      type="button"
+      class="tab-btn"
+      [class.active]="activeTab() === 'nutrition'"
+      (click)="activeTab.set('nutrition')">
+      <lucide-icon name="apple" [size]="18" />
+      <span>Plan Nutricional</span>
+    </button>
+    <button
+      type="button"
+      class="tab-btn"
+      [class.active]="activeTab() === 'audit'"
+      (click)="activeTab.set('audit')">
+      <lucide-icon name="layers" [size]="18" />
+      <span>Trazabilidad y Decisiones</span>
+    </button>
+  </nav>
+
+  <!-- CONTENIDO: Tab 1 - Actividad Física -->
+  @if (activeTab() === 'workout') {
+    <section class="tab-panel" aria-label="Plan de actividad física">
+      <div class="panel-intro">
+        <div>
+          <h2 class="panel-title">Sesiones Acordadas de la Semana</h2>
+          <p class="panel-desc">Diseñadas por Marcos y adaptadas a tu contexto laboral actual.</p>
+        </div>
+        <div class="panel-legend">
+          <span class="legend-item"><span class="legend-dot completed"></span> Completado</span>
+          <span class="legend-item"><span class="legend-dot pending"></span> Pendiente</span>
+          <span class="legend-item"><span class="legend-dot planned"></span> Planificado</span>
+        </div>
+      </div>
+
+      <div class="sessions-list">
+        @for (session of workouts(); track session.id) {
+          <article class="session-card" [class.done]="session.status === 'completed'">
+            <div class="session-main">
+              <div class="session-day-col">
+                <span class="session-day">{{ session.day }}</span>
+                <span class="session-type">{{ session.type }}</span>
+              </div>
+              <div class="session-details">
+                <div class="session-heading">
+                  <h3 class="session-title">{{ session.title }}</h3>
+                  <span class="session-duration">
+                    <lucide-icon name="clock" [size]="14" />
+                    {{ session.duration }}
+                  </span>
+                </div>
+                @if (session.notes) {
+                  <p class="session-notes">
+                    <lucide-icon name="info" [size]="14" />
+                    <span>{{ session.notes }}</span>
+                  </p>
+                }
+              </div>
+            </div>
+
+            <button
+              type="button"
+              class="btn-toggle-session"
+              [class.checked]="session.status === 'completed'"
+              (click)="toggleSession(session)"
+              [title]="session.status === 'completed' ? 'Marcar como pendiente' : 'Marcar como completada'">
+              <lucide-icon [name]="session.status === 'completed' ? 'circle-check' : 'check'" [size]="18" />
+              <span>{{ session.status === 'completed' ? 'Completada' : 'Marcar hecha' }}</span>
+            </button>
+          </article>
+        }
+      </div>
+    </section>
+  }
+
+  <!-- CONTENIDO: Tab 2 - Plan Nutricional -->
+  @if (activeTab() === 'nutrition') {
+    <section class="tab-panel" aria-label="Plan nutricional coordinado">
+      <div class="panel-intro">
+        <div>
+          <h2 class="panel-title">Pautas Nutricionales y Sincronización</h2>
+          <p class="panel-desc">Pautadas por Elena, sincronizadas con los horarios y demandas del entrenamiento.</p>
+        </div>
+        <div class="hydration-badge">
+          <lucide-icon name="activity" [size]="16" />
+          <span>Meta de hidratación: <strong>2.2 Litros/día</strong></span>
+        </div>
+      </div>
+
+      <div class="nutrition-grid">
+        @for (item of nutritionPlans(); track item.id) {
+          <article class="meal-card">
+            <div class="meal-header">
+              <span class="meal-tag">{{ item.meal }}</span>
+              <span class="meal-window">
+                <lucide-icon name="clock" [size]="13" />
+                {{ item.timeWindow }}
+              </span>
+            </div>
+            <p class="meal-desc">{{ item.description }}</p>
+            <div class="meal-macros">
+              <span>{{ item.macronutrients }}</span>
+            </div>
+            <div class="meal-advice">
+              <lucide-icon name="sparkles" [size]="14" class="advice-icon" />
+              <p><strong>Criterio profesional:</strong> {{ item.advice }}</p>
+            </div>
+          </article>
+        }
+      </div>
+    </section>
+  }
+
+  <!-- CONTENIDO: Tab 3 - Trazabilidad y Decisiones -->
+  @if (activeTab() === 'audit') {
+    <section class="tab-panel" aria-label="Historial de decisiones y trazabilidad">
+      <div class="panel-intro">
+        <div>
+          <h2 class="panel-title">Historial de Decisiones y Auditoría Contextual</h2>
+          <p class="panel-desc">
+            Cada cambio en tu rutina o plan nutricional queda registrado con autoría, motivo y fecha.
+          </p>
+        </div>
+      </div>
+
+      <div class="audit-timeline">
+        @for (log of auditLogs(); track log.id) {
+          <article class="audit-card">
+            <div class="audit-avatar-col">
+              <div class="audit-badge-icon" [ngClass]="log.authorRole">
+                <lucide-icon [name]="log.authorRole === 'trainer' ? 'dumbbell' : (log.authorRole === 'nutritionist' ? 'apple' : 'user-round')" [size]="16" />
+              </div>
+            </div>
+            <div class="audit-body">
+              <div class="audit-meta">
+                <strong class="audit-author">{{ log.author }}</strong>
+                <span class="audit-role-tag" [ngClass]="log.authorRole">
+                  {{ log.authorRole === 'trainer' ? 'Entrenador' : (log.authorRole === 'nutritionist' ? 'Nutricionista' : 'Persona Asesorada') }}
+                </span>
+                <time class="audit-date">{{ log.date }}</time>
+              </div>
+              <p class="audit-action">{{ log.action }}</p>
+              @if (log.reason) {
+                <div class="audit-reason-box">
+                  <strong>Motivo registrado:</strong> {{ log.reason }}
+                </div>
+              }
+            </div>
+          </article>
+        }
+      </div>
+    </section>
+  }
+
+  <!-- MODAL DE CHECK-IN CONTEXTUAL -->
+  @if (checkInModalOpen()) {
+    <div class="modal-backdrop" (click)="closeCheckIn()" role="dialog" aria-modal="true" aria-labelledby="checkin-title">
+      <div class="modal-window" (click)="$event.stopPropagation()">
+        <header class="modal-header">
+          <div>
+            <span class="modal-badge">Revisión Contextual Semanal</span>
+            <h2 id="checkin-title" class="modal-title">¿Cómo te has sentido esta semana?</h2>
+          </div>
+          <button type="button" class="modal-close-btn" (click)="closeCheckIn()" aria-label="Cerrar modal">
+            <lucide-icon name="x" [size]="20" />
+          </button>
+        </header>
+
+        @if (checkInSubmitted()) {
+          <div class="modal-success-state">
+            <lucide-icon name="circle-check" [size]="48" class="success-icon" />
+            <h3>¡Check-in registrado con éxito!</h3>
+            <p>Marcos y Elena ya tienen acceso a tus sensaciones para la próxima sincronización semanal.</p>
+          </div>
+        } @else {
+          <form class="checkin-form" (ngSubmit)="submitCheckIn()">
+            <div class="form-group">
+              <label for="energy-slider" class="form-label">
+                Nivel de Energía General: <strong>{{ newCheckIn().energy }} / 5</strong>
+              </label>
+              <input
+                id="energy-slider"
+                type="range"
+                min="1"
+                max="5"
+                step="1"
+                class="form-range"
+                [(ngModel)]="newCheckIn().energy"
+                name="energy" />
+              <div class="range-labels">
+                <span>1 - Agotada</span>
+                <span>3 - Normal</span>
+                <span>5 - Enérgica</span>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="sleep-slider" class="form-label">
+                Calidad del Descanso y Sueño: <strong>{{ newCheckIn().sleep }} / 5</strong>
+              </label>
+              <input
+                id="sleep-slider"
+                type="range"
+                min="1"
+                max="5"
+                step="1"
+                class="form-range"
+                [(ngModel)]="newCheckIn().sleep"
+                name="sleep" />
+              <div class="range-labels">
+                <span>1 - Insuficiente</span>
+                <span>3 - Regular</span>
+                <span>5 - Reparador</span>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Nivel de Estrés / Carga Externa</label>
+              <div class="stress-options">
+                <button
+                  type="button"
+                  class="stress-opt-btn"
+                  [class.active]="newCheckIn().stress === 'low'"
+                  (click)="newCheckIn().stress = 'low'">
+                  Bajo
+                </button>
+                <button
+                  type="button"
+                  class="stress-opt-btn"
+                  [class.active]="newCheckIn().stress === 'medium'"
+                  (click)="newCheckIn().stress = 'medium'">
+                  Moderado
+                </button>
+                <button
+                  type="button"
+                  class="stress-opt-btn"
+                  [class.active]="newCheckIn().stress === 'high'"
+                  (click)="newCheckIn().stress = 'high'">
+                  Elevado
+                </button>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="barriers-input" class="form-label">
+                Dificultades, barreras o cambios en tu rutina (Opcional)
+              </label>
+              <textarea
+                id="barriers-input"
+                class="form-textarea"
+                rows="3"
+                placeholder="Ejemplo: Esta semana viajo el jueves por trabajo y tendré menos tiempo para almorzar..."
+                [(ngModel)]="newCheckIn().barriers"
+                name="barriers"></textarea>
+            </div>
+
+            <div class="modal-actions">
+              <button type="button" class="btn-cancel" (click)="closeCheckIn()">Cancelar</button>
+              <button type="submit" class="btn-submit-checkin">
+                <lucide-icon name="activity" [size]="16" />
+                <span>Enviar al equipo</span>
+              </button>
+            </div>
+          </form>
+        }
+      </div>
+    </div>
+  }
+
+</div>

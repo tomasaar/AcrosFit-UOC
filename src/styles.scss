@@ -1,0 +1,122 @@
+/* You can add global styles to this file, and also import other style files */
+/* ============================================================
+   Acros Fit — Estilos globales
+   ============================================================ */
+
+/* ---------- Reset mínimo ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background-color: var(--surface-1);
+  background-image: url('/Acros-Exp.png');
+  background-attachment: fixed;
+  background-size: cover;
+  background-position: center;
+  color: var(--text-primary);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+a { color: inherit; }
+button { font: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--brand-primary); outline-offset: 2px; }
+
+/* ---------- Paleta original ---------- */
+:root {
+  --bg-app: white;
+  --bg-navbar: linear-gradient(90deg, rgba(255,255,255,.993), rgba(255,255,255,.904), #ddf0f3ea);
+  --bg-sidebar: linear-gradient(180deg, #fff, #fff, #fff, #ddf0f3, #B0E0E6);
+  --bg-drop: linear-gradient(180deg, #fff, #fff, #fff, #ddf0f3, #B0E0E6);
+  --divider: linear-gradient(90deg, #ddf0f3ea, #B0E0E6);
+  --sidebar: linear-gradient(90deg, #e6f0f1fd, #ddf0f3fd, #B0E0E6);
+  --bg-accent: #B0E0E6;
+  --text-catalog: #e2eff1;
+  --bg-accent-hover: #43bb85;
+  --border-button: #ddf0f3;
+  --sd-button-active: #22314ada;
+  --bg-hover: rgba(255,255,255,.15);
+  --text-primary: #1d1e1e;
+  --text-secondary: #566681da;     /* cambiado: white → gris azulado */
+  --text-third: #000000;
+  --shadow-color: rgba(0,0,0,.5);
+  --footer:linear-gradient(90deg, rgba(255,255,255,.993), rgba(255,255,255,.904), #ddf0f3ea);
+  --select-text: #22314a;
+  --webkit: rgba(34,49,74,.85);
+  --cdivider: #43bb85;
+  --slider-check: #B0E0E6;
+  --catalog: linear-gradient(90deg, #1d1e1e, #566681da);
+  --bg-coleccion: rgba(0,0,0,.95);
+
+  /* Alias semánticos */
+  --surface-1: var(--bg-app);
+  --surface-2: var(--bg-sidebar);
+  --surface-navbar: var(--bg-navbar);
+  --brand-primary: var(--bg-accent);
+  --brand-hover: var(--bg-accent-hover);
+  --state-success: var(--bg-accent-hover);
+  --state-active: var(--sd-button-active);
+  --border-default: var(--border-button);
+}
+
+[data-theme="dark"] {
+  --bg-app: linear-gradient(90deg, #1d1e1e, #566681da);
+  --bg-navbar: linear-gradient(90deg, rgba(0,0,0,.95) 0%, rgba(0,0,0,.8) 40%, rgba(20, 123, 136, 0.7) 100%);
+  --bg-sidebar: linear-gradient(90deg, #1d1e1e, #566681da);
+  --bg-drop: linear-gradient(180deg, #354561da, #1d1e1e);
+  --sidebar: linear-gradient(90deg, #000, #73a8af);
+  --divider: linear-gradient(90deg, #1d1e1e, #566681da);
+  --bg-accent: #cfa055;
+  --text-catalog: white;
+  --bg-accent-hover: #43bb85;
+  --border-button: #cfa055;
+  --sd-button-active: #43bb85;
+  --bg-hover: rgba(255,255,255,.15);
+  --text-primary: #cfa055;
+  --text-secondary: #cfa055;
+  --text-third: #ffffff;
+  --shadow-color: rgba(0,0,0,.5);
+  --footer: rgba(0, 0, 0, 0.739);
+  --select-text: #43bb85;
+  --webkit: #cfa055cb;
+  --cdivider: white;
+  --slider-check: #cfa055;
+  --catalog: linear-gradient(90deg, #fff, rgba(255,255,255,.904), #ddf0f3ea);
+  --bg-coleccion: rgba(255,255,255,.904);
+}
+
+/* ---------- Utilidades ---------- */
+.surface-1 { background: var(--surface-1); }
+.surface-2 { background: var(--surface-2); }
+
+/* ============================================ */
+/* SCROLLBAR PERSONALIZADO                      */
+/* ============================================ */
+
+/* Firefox */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--brand-primary) transparent;
+}
+
+/* Chrome / Edge / Safari */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--brand-primary);
+  border-radius: 100px;
+  transition: background 0.3s ease;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--brand-hover);
+}
+
+::-webkit-scrollbar-corner {
+  background: transparent;
+}

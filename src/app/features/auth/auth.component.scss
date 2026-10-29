@@ -1,0 +1,485 @@
+/* ============================================================
+   Auth page — Acros Fit
+   Diseño split: branding izquierda / formulario derecha
+   ============================================================ */
+
+.auth-page {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 100dvh;
+
+  @media (max-width: 768px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ── Panel de branding (izquierda) ──────────────────────────── */
+.auth-brand {
+  position: relative;
+  background:
+    linear-gradient(135deg, rgba(13, 31, 45, 0.88) 0%, rgba(15, 76, 92, 0.82) 50%, rgba(10, 122, 110, 0.88) 100%),
+    url('/Login2.png');
+  background-size: cover;
+  background-position: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem;
+  overflow: hidden;
+
+  /* Efecto de fondo orgánico */
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 50% at 80% 20%, rgba(176,224,230,.18) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 60% at 10% 80%, rgba(67,187,133,.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  @media (max-width: 768px) {
+    display: none;
+  }
+}
+
+.auth-brand-inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 3rem;
+  max-width: 360px;
+}
+
+.auth-brand-logo {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+}
+
+.brand-logo-img {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+  filter: brightness(1.1);
+}
+
+.brand-logo-name {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #B0E0E6;
+  letter-spacing: -.02em;
+}
+
+.auth-brand-quote {
+  border-left: 3px solid #43bb85;
+  padding-left: 1.25rem;
+}
+
+.brand-quote-text {
+  color: rgba(255,255,255,.75);
+  font-size: .95rem;
+  line-height: 1.7;
+  font-style: italic;
+  margin: 0;
+}
+
+.auth-brand-features {
+  display: flex;
+  flex-direction: column;
+  gap: .75rem;
+}
+
+.brand-feature {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  color: rgba(255,255,255,.6);
+  font-size: .875rem;
+
+  lucide-icon { color: #43bb85; flex-shrink: 0; }
+}
+
+/* ── Panel de formulario (derecha) ──────────────────────────── */
+.auth-form-panel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface-1);
+  padding: 2rem 1.5rem;
+  overflow-y: auto;
+}
+
+.auth-form-container {
+  width: 100%;
+  max-width: 440px;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+/* ── Enlace volver ───────────────────────────────────────────── */
+.auth-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  font-size: .875rem;
+  color: var(--text-secondary);
+  text-decoration: none;
+  transition: color .15s;
+  align-self: flex-start;
+
+  &:hover { color: var(--text-primary); }
+}
+
+/* ── Tabs ────────────────────────────────────────────────────── */
+.auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: color-mix(in srgb, var(--brand-primary) 12%, transparent);
+  border-radius: 10px;
+  padding: 4px;
+  gap: 4px;
+}
+
+.auth-tab {
+  padding: .65rem 1rem;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: .9rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background .2s, color .2s, box-shadow .2s;
+
+  &.active {
+    background: var(--surface-1);
+    color: var(--text-primary);
+    box-shadow: 0 1px 4px rgba(0,0,0,.12);
+  }
+
+  &:hover:not(.active) {
+    color: var(--text-primary);
+  }
+}
+
+/* ── Acceso Rápido Demostración (3 Perfiles) ─────────────────── */
+.auth-demo-box {
+  background: var(--bg-hover);
+  border: 1px dashed var(--border-button);
+  border-radius: 12px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.auth-demo-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+
+  lucide-icon { color: var(--bg-accent-hover); }
+}
+
+.auth-demo-btns {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+
+  @media (max-width: 480px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.btn-demo-role {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 8px 6px;
+  border-radius: 8px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  border: 1px solid var(--border-button);
+  background: var(--surface-1);
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+
+  &.client:hover {
+    background: rgba(245, 158, 11, 0.15);
+    border-color: #f59e0b;
+    color: #f59e0b;
+  }
+
+  &.trainer:hover {
+    background: rgba(59, 130, 246, 0.15);
+    border-color: #3b82f6;
+    color: #3b82f6;
+  }
+
+  &.nutritionist:hover {
+    background: rgba(16, 185, 129, 0.15);
+    border-color: #10b981;
+    color: #10b981;
+  }
+}
+
+/* ── Títulos ─────────────────────────────────────────────────── */
+.auth-title {
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0;
+  letter-spacing: -.02em;
+}
+
+.auth-subtitle {
+  color: var(--text-secondary);
+  font-size: .9rem;
+  margin: .25rem 0 0;
+}
+
+/* ── Formulario ──────────────────────────────────────────────── */
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  margin-top: .5rem;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: .35rem;
+}
+
+.form-label {
+  font-size: .875rem;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.form-input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.form-input {
+  width: 100%;
+  padding: .7rem 1rem;
+  border: 1.5px solid var(--border-default);
+  border-radius: 8px;
+  background: var(--surface-1);
+  color: var(--text-primary);
+  font-size: .95rem;
+  font-family: inherit;
+  transition: border-color .15s, box-shadow .15s;
+  outline: none;
+
+  &::placeholder { color: var(--text-secondary); opacity: .6; }
+
+  &:focus {
+    border-color: var(--brand-primary);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand-primary) 20%, transparent);
+  }
+
+  &.error {
+    border-color: #e05252;
+    &:focus { box-shadow: 0 0 0 3px rgba(224,82,82,.2); }
+  }
+
+  &.has-suffix { padding-right: 3rem; }
+}
+
+.form-input-suffix {
+  position: absolute;
+  right: .75rem;
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+  padding: .25rem;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  transition: color .15s;
+
+  &:hover { color: var(--text-primary); }
+}
+
+.form-error {
+  font-size: .8rem;
+  color: #e05252;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: .3rem;
+}
+
+.form-hint {
+  font-size: .78rem;
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+/* ── Selector de rol ─────────────────────────────────────────── */
+.role-fieldset {
+  border: none;
+  padding: 0;
+  margin: 0;
+}
+
+.role-options {
+  display: flex;
+  flex-direction: column;
+  gap: .6rem;
+  margin-top: .35rem;
+}
+
+.role-option {
+  display: flex;
+  flex-direction: column;
+  gap: .15rem;
+  padding: .85rem 1rem;
+  border: 1.5px solid var(--border-default);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: border-color .15s, background .15s;
+  position: relative;
+
+  &.selected {
+    border-color: var(--brand-primary);
+    background: color-mix(in srgb, var(--brand-primary) 8%, transparent);
+  }
+
+  &:hover:not(.selected) {
+    border-color: color-mix(in srgb, var(--brand-primary) 50%, var(--border-default));
+  }
+}
+
+.role-radio {
+  /* Oculto visualmente, accesible */
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.role-option-label {
+  font-size: .9rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.role-option-desc {
+  font-size: .8rem;
+  color: var(--text-secondary);
+}
+
+/* ── Aviso de datos ──────────────────────────────────────────── */
+.auth-data-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: .4rem;
+  font-size: .8rem;
+  color: var(--text-secondary);
+  background: color-mix(in srgb, var(--brand-primary) 8%, transparent);
+  border: 1px solid color-mix(in srgb, var(--brand-primary) 30%, transparent);
+  border-radius: 8px;
+  padding: .75rem;
+  margin: 0;
+
+  lucide-icon { flex-shrink: 0; margin-top: 1px; }
+}
+
+/* ── Botón de submit ─────────────────────────────────────────── */
+.auth-submit-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  width: 100%;
+  padding: .8rem 1.5rem;
+  background: var(--brand-primary);
+  color: #0d1f2d;
+  border: none;
+  border-radius: 8px;
+  font-size: .95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background .2s, transform .1s, box-shadow .2s;
+
+  &:hover:not(:disabled) {
+    background: var(--brand-hover);
+    box-shadow: 0 4px 16px color-mix(in srgb, var(--brand-primary) 40%, transparent);
+  }
+
+  &:active:not(:disabled) { transform: translateY(1px); }
+
+  &:disabled {
+    opacity: .65;
+    cursor: not-allowed;
+  }
+}
+
+/* ── Spinner ─────────────────────────────────────────────────── */
+.btn-spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(13,31,45,.3);
+  border-top-color: #0d1f2d;
+  border-radius: 50%;
+  animation: spin .7s linear infinite;
+  flex-shrink: 0;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ── Error global ────────────────────────────────────────────── */
+.auth-error {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .75rem 1rem;
+  background: rgba(224,82,82,.1);
+  border: 1px solid rgba(224,82,82,.35);
+  border-radius: 8px;
+  color: #e05252;
+  font-size: .875rem;
+
+  lucide-icon { flex-shrink: 0; }
+}
+
+/* ── Link de switch ──────────────────────────────────────────── */
+.auth-switch-text {
+  text-align: center;
+  font-size: .875rem;
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+.auth-switch-link {
+  background: none;
+  border: none;
+  color: var(--brand-primary);
+  font-size: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+
+  &:hover { color: var(--brand-hover); }
+}

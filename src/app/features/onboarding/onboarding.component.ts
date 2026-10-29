@@ -1,0 +1,95 @@
+import { Component, inject, signal } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
+import { LucideAngularModule } from 'lucide-angular';
+import { AuthService } from '../../core/services/auth';
+
+export interface OnboardingData {
+  goal: string;
+  weeklyDays: number;
+  timeSlot: string;
+  workContext: string;
+  trainingPlace: string;
+  dietPreference: string;
+  sensitivities: string;
+  consentSharing: boolean;
+  consentPrivacy: boolean;
+}
+
+@Component({
+  selector: 'app-onboarding',
+  standalone: true,
+  imports: [CommonModule, FormsModule, LucideAngularModule],
+  templateUrl: './onboarding.component.html',
+  styleUrl: './onboarding.component.scss',
+})
+export class OnboardingComponent {
+  private readonly router = inject(Router);
+  protected readonly authSvc = inject(AuthService);
+
+  // Paso actual (1 a 5)
+  protected readonly currentStep = signal(1);
+  protected readonly totalSteps = 5;
+
+  // Estado del formulario de onboarding
+  protected readonly form = signal<OnboardingData>({
+    goal: 'energy',
+    weeklyDays: 3,
+    timeSlot: 'afternoon',
+    workContext: 'hybrid',
+    trainingPlace: 'hybrid',
+    dietPreference: 'mediterranean',
+    sensitivities: '',
+    consentSharing: true,
+    consentPrivacy: true,
+  });
+
+  // Estado de envío
+  protected readonly isSubmitting = signal(false);
+
+  setGoal(val: string): void {
+    this.form.update(f => ({ ...f, goal: val }));
+  }
+
+  setWeeklyDays(days: number): void {
+    this.form.update(f => ({ ...f, weeklyDays: days }));
+  }
+
+  setTimeSlot(slot: string): void {
+    this.form.update(f => ({ ...f, timeSlot: slot }));
+  }
+
+  setWorkContext(ctx: string): void {
+    this.form.update(f => ({ ...f, workContext: ctx }));
+  }
+
+  setTrainingPlace(place: string): void {
+    this.form.update(f => ({ ...f, trainingPlace: place }));
+  }
+
+  setDietPreference(diet: string): void {
+    this.form.update(f => ({ ...f, dietPreference: diet }));
+  }
+
+  nextStep(): void {
+    if (this.currentStep() < this.totalSteps) {
+      this.currentStep.update(s => s + 1);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }
+
+  prevStep(): void {
+    if (this.currentStep() > 1) {
+      this.currentStep.update(s => s - 1);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }
+
+  finishOnboarding(): void {
+    this.isSubmitting.set(true);
+    setTimeout(() => {
+      this.router.navigate(['/dashboard']);
+    }, 1200);
+  }
+}
