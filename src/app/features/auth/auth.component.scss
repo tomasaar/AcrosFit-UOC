@@ -3,13 +3,22 @@
    Diseño split: branding izquierda / formulario derecha
    ============================================================ */
 
+.auth-page,
+.auth-page *,
+.auth-page *::before,
+.auth-page *::after {
+  box-sizing: border-box;
+}
+
 .auth-page {
   display: grid;
   grid-template-columns: 1fr 1fr;
   min-height: 100dvh;
+  width: 100%;
+  overflow-x: hidden;
 
   @media (max-width: 768px) {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -107,13 +116,18 @@
   align-items: center;
   justify-content: center;
   background: var(--surface-1);
-  padding: 2rem 1.5rem;
+  padding: 2rem 1.25rem;
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
   overflow-y: auto;
 }
 
 .auth-form-container {
   width: 100%;
   max-width: 440px;
+  min-width: 0;
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
@@ -162,73 +176,6 @@
 
   &:hover:not(.active) {
     color: var(--text-primary);
-  }
-}
-
-/* ── Acceso Rápido Demostración (3 Perfiles) ─────────────────── */
-.auth-demo-box {
-  background: var(--bg-hover);
-  border: 1px dashed var(--border-button);
-  border-radius: 12px;
-  padding: 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.auth-demo-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: var(--text-secondary);
-
-  lucide-icon { color: var(--bg-accent-hover); }
-}
-
-.auth-demo-btns {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 6px;
-
-  @media (max-width: 480px) {
-    grid-template-columns: 1fr;
-  }
-}
-
-.btn-demo-role {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  padding: 8px 6px;
-  border-radius: 8px;
-  font-size: 0.76rem;
-  font-weight: 600;
-  border: 1px solid var(--border-button);
-  background: var(--surface-1);
-  color: var(--text-primary);
-  cursor: pointer;
-  transition: all 0.2s ease;
-  white-space: nowrap;
-
-  &.client:hover {
-    background: rgba(245, 158, 11, 0.15);
-    border-color: #f59e0b;
-    color: #f59e0b;
-  }
-
-  &.trainer:hover {
-    background: rgba(59, 130, 246, 0.15);
-    border-color: #3b82f6;
-    color: #3b82f6;
-  }
-
-  &.nutritionist:hover {
-    background: rgba(16, 185, 129, 0.15);
-    border-color: #10b981;
-    color: #10b981;
   }
 }
 
@@ -329,61 +276,6 @@
   font-size: .78rem;
   color: var(--text-secondary);
   margin: 0;
-}
-
-/* ── Selector de rol ─────────────────────────────────────────── */
-.role-fieldset {
-  border: none;
-  padding: 0;
-  margin: 0;
-}
-
-.role-options {
-  display: flex;
-  flex-direction: column;
-  gap: .6rem;
-  margin-top: .35rem;
-}
-
-.role-option {
-  display: flex;
-  flex-direction: column;
-  gap: .15rem;
-  padding: .85rem 1rem;
-  border: 1.5px solid var(--border-default);
-  border-radius: 8px;
-  cursor: pointer;
-  transition: border-color .15s, background .15s;
-  position: relative;
-
-  &.selected {
-    border-color: var(--brand-primary);
-    background: color-mix(in srgb, var(--brand-primary) 8%, transparent);
-  }
-
-  &:hover:not(.selected) {
-    border-color: color-mix(in srgb, var(--brand-primary) 50%, var(--border-default));
-  }
-}
-
-.role-radio {
-  /* Oculto visualmente, accesible */
-  position: absolute;
-  opacity: 0;
-  width: 0;
-  height: 0;
-  pointer-events: none;
-}
-
-.role-option-label {
-  font-size: .9rem;
-  font-weight: 600;
-  color: var(--text-primary);
-}
-
-.role-option-desc {
-  font-size: .8rem;
-  color: var(--text-secondary);
 }
 
 /* ── Aviso de datos ──────────────────────────────────────────── */

@@ -79,10 +79,43 @@
   margin-left: -18px;
 }
 
-@media (max-width: 420px) {
-  .brand-name { display: none; }
-  .brand-logo { width: 36px; height: 36px; }
-  .brand-logo.large { width: 48px; height: 48px; }
+@media (max-width: 768px) {
+  .navbar {
+    padding: 8px 14px;
+  }
+  .nav-section {
+    gap: 0.6rem;
+  }
+}
+
+@media (max-width: 600px) {
+  .nav-auth-btn span {
+    display: none;
+  }
+  .nav-auth-btn {
+    padding: 8px 10px;
+  }
+}
+
+@media (max-width: 440px) {
+  .brand-name {
+    display: none;
+  }
+  .brand-logo {
+    width: 36px;
+    height: 36px;
+  }
+  .brand-logo.large {
+    width: 48px;
+    height: 48px;
+  }
+  .nav-auth-btn-register {
+    display: none;
+  }
+  .theme-toggle {
+    width: 36px;
+    height: 36px;
+  }
 }
 
 /* ========== Botón hamburguesa ========== */

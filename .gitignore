@@ -42,3 +42,10 @@ __screenshots__/
 # System files
 .DS_Store
 Thumbs.db
+.vercel
+/backend/node_modules
+/backend/dist
+/backend/coverage
+/backend/.env
+/backend/.env.*
+!/backend/.env.example

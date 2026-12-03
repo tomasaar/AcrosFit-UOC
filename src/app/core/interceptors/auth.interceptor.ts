@@ -10,7 +10,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const auth  = inject(AuthService);
   const token = auth.getToken();
 
-  if (token && req.url.includes('localhost:3000')) {
+  if (token && req.url.includes('localhost:3001')) {
     const authReq = req.clone({
       setHeaders: { Authorization: `Bearer ${token}` },
     });

@@ -9,7 +9,6 @@ import {
   LoginRequest,
   RegisterRequest,
   User,
-  UserRole,
 } from '../models/user.model';
 
 const TOKEN_KEY = 'acros-fit-token';
@@ -17,7 +16,7 @@ const USER_KEY  = 'acros-fit-user';
 
 // URL base de la API — en desarrollo apunta a localhost;
 // se sobreescribirá con el entorno real en producción.
-const API_BASE = 'http://localhost:3000';
+const API_BASE = 'http://localhost:3001/api';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
@@ -53,22 +52,6 @@ export class AuthService {
     this.router.navigate(['/']);
   }
 
-  setDemoSession(role: UserRole, name?: string, email?: string): void {
-    const defaultName = role === 'client' ? 'Laura Martínez' : (role === 'trainer' ? 'Marcos Vargas' : 'Elena Rodríguez');
-    const defaultEmail = role === 'client' ? 'laura@acrosfit.es' : (role === 'trainer' ? 'marcos@acrosfit.es' : 'elena@acrosfit.es');
-    const demoUser: User = {
-      id: 'demo-' + role,
-      email: email || defaultEmail,
-      name: name || defaultName,
-      role: role,
-    };
-    const demoToken = 'demo-jwt-token-' + role;
-    this._state.set({ user: demoUser, token: demoToken, isAuthenticated: true });
-    localStorage.setItem(TOKEN_KEY, demoToken);
-    localStorage.setItem(USER_KEY, JSON.stringify(demoUser));
-    this.router.navigate(['/dashboard']);
-  }
-
   getToken(): string | null {
     return this._state().token;
   }
@@ -90,18 +73,23 @@ export class AuthService {
       return {
         id:    payload.sub  ?? '',
         email: payload.email ?? '',
-        role:  (payload.role as UserRole) ?? 'client',
+        role: payload.role,
         name:  payload.name,
       };
     } catch {
-      return { id: '', email: '', role: 'client' };
+      throw new Error('La API devolvió un token de acceso no válido.');
     }
   }
 
-  /** Intenta restaurar la sesión desde localStorage al iniciar la app. */
+  /** Restores valid app sessions and discards tokens from the removed demo login. */
   private loadState(): AuthState {
     const token = localStorage.getItem(TOKEN_KEY);
     const raw   = localStorage.getItem(USER_KEY);
+    if (token?.startsWith('demo-jwt-token-')) {
+      localStorage.removeItem(TOKEN_KEY);
+      localStorage.removeItem(USER_KEY);
+      return { user: null, token: null, isAuthenticated: false };
+    }
     if (token && raw) {
       try {
         const user: User = JSON.parse(raw);

@@ -15,7 +15,7 @@ import {
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { LucideAngularModule } from 'lucide-angular';
 import { AuthService } from '../../core/services/auth';
-import { LoginRequest, RegisterRequest, UserRole } from '../../core/models/user.model';
+import { LoginRequest, RegisterRequest } from '../../core/models/user.model';
 
 type AuthTab = 'login' | 'register';
 
@@ -61,28 +61,8 @@ export class AuthComponent implements OnInit {
   protected readonly registerForm: FormGroup = this.fb.group({
     name:     ['', [Validators.required, Validators.minLength(2)]],
     email:    ['', [Validators.required, Validators.email]],
-    password: ['', [Validators.required, Validators.minLength(8)]],
-    role:     ['client', Validators.required],
+    password: ['', [Validators.required, Validators.minLength(12)]],
   });
-
-  // ── Roles disponibles ─────────────────────────────────────────────────────────
-  protected readonly roles: { value: UserRole; label: string; description: string }[] = [
-    {
-      value: 'client',
-      label: 'Persona asesorada',
-      description: 'Recibe acompañamiento de entrenador y nutricionista',
-    },
-    {
-      value: 'trainer',
-      label: 'Entrenador/a',
-      description: 'Acompaña el componente de actividad física',
-    },
-    {
-      value: 'nutritionist',
-      label: 'Profesional de nutrición',
-      description: 'Prepara y revisa pautas nutricionales',
-    },
-  ];
 
   // ── Acciones ──────────────────────────────────────────────────────────────────
 
@@ -90,15 +70,11 @@ export class AuthComponent implements OnInit {
     this.activeTab.set(tab);
     this.errorMessage.set(null);
     this.loginForm.reset();
-    this.registerForm.reset({ role: 'client' });
+    this.registerForm.reset();
   }
 
   togglePassword(): void {
     this.showPassword.update(v => !v);
-  }
-
-  loginDemo(role: UserRole): void {
-    this.auth.setDemoSession(role);
   }
 
   onLogin(): void {
@@ -113,12 +89,7 @@ export class AuthComponent implements OnInit {
     this.auth.login(req).subscribe({
       error: (err) => {
         this.isLoading.set(false);
-        // Si el backend no está disponible todavía en modo prototipo, permitir acceso como demo
-        if (err?.status === 0 || !err?.status) {
-          this.auth.setDemoSession('client', req.email.split('@')[0], req.email);
-        } else {
-          this.errorMessage.set(this.getErrorMessage(err));
-        }
+        this.errorMessage.set(this.getErrorMessage(err));
       },
       complete: () => this.isLoading.set(false),
     });
@@ -136,12 +107,7 @@ export class AuthComponent implements OnInit {
     this.auth.register(req).subscribe({
       error: (err) => {
         this.isLoading.set(false);
-        // Si el backend no está disponible todavía en modo prototipo, permitir acceso como demo con el rol elegido
-        if (err?.status === 0 || !err?.status) {
-          this.auth.setDemoSession(req.role, req.name, req.email);
-        } else {
-          this.errorMessage.set(this.getErrorMessage(err));
-        }
+        this.errorMessage.set(this.getErrorMessage(err));
       },
       complete: () => this.isLoading.set(false),
     });

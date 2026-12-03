@@ -63,30 +63,8 @@
           [attr.aria-selected]="isRegister()"
           aria-controls="panel-register"
           (click)="switchTab('register')">
-          Crear cuenta (3 perfiles)
+          Crear cuenta
         </button>
-      </div>
-
-      <!-- Acceso Rápido Demostración (3 Perfiles) -->
-      <div class="auth-demo-box">
-        <span class="auth-demo-label">
-          <lucide-icon name="sparkles" [size]="14" />
-          Probar directamente con cualquiera de los 3 roles:
-        </span>
-        <div class="auth-demo-btns">
-          <button type="button" class="btn-demo-role client" (click)="loginDemo('client')" title="Entrar como Persona Asesorada (Laura)">
-            <lucide-icon name="user-round" [size]="14" />
-            <span>Persona Asesorada</span>
-          </button>
-          <button type="button" class="btn-demo-role trainer" (click)="loginDemo('trainer')" title="Entrar como Entrenador (Marcos)">
-            <lucide-icon name="dumbbell" [size]="14" />
-            <span>Entrenador/a</span>
-          </button>
-          <button type="button" class="btn-demo-role nutritionist" (click)="loginDemo('nutritionist')" title="Entrar como Nutricionista (Elena)">
-            <lucide-icon name="apple" [size]="14" />
-            <span>Nutricionista</span>
-          </button>
-        </div>
       </div>
 
       <!-- Mensaje de error global -->
@@ -244,7 +222,7 @@
                   class="form-input has-suffix"
                   [class.error]="hasError(registerForm, 'password', 'required') || hasError(registerForm, 'password', 'minlength')"
                   autocomplete="new-password"
-                  placeholder="Mínimo 8 caracteres"
+                  placeholder="Mínimo 12 caracteres"
                   aria-required="true"
                   [attr.aria-invalid]="hasError(registerForm, 'password', 'required') || hasError(registerForm, 'password', 'minlength')"
                   aria-describedby="reg-password-error reg-password-hint" />
@@ -256,35 +234,13 @@
                   <lucide-icon [name]="showPassword() ? 'eye-off' : 'eye'" [size]="18" />
                 </button>
               </div>
-              <p id="reg-password-hint" class="form-hint">Usa al menos 8 caracteres.</p>
+              <p id="reg-password-hint" class="form-hint">Usa al menos 12 caracteres.</p>
               @if (hasError(registerForm, 'password', 'required')) {
                 <p id="reg-password-error" class="form-error" role="alert">La contraseña es obligatoria.</p>
               } @else if (hasError(registerForm, 'password', 'minlength')) {
-                <p id="reg-password-error" class="form-error" role="alert">Mínimo 8 caracteres.</p>
+                <p id="reg-password-error" class="form-error" role="alert">Mínimo 12 caracteres.</p>
               }
             </div>
-
-            <!-- Selector de rol -->
-            <fieldset class="form-group role-fieldset">
-              <legend class="form-label">¿Cuál es tu perfil?</legend>
-              <div class="role-options">
-                @for (r of roles; track r.value) {
-                  <label
-                    class="role-option"
-                    [class.selected]="registerForm.get('role')?.value === r.value"
-                    [for]="'role-' + r.value">
-                    <input
-                      [id]="'role-' + r.value"
-                      type="radio"
-                      formControlName="role"
-                      [value]="r.value"
-                      class="role-radio" />
-                    <span class="role-option-label">{{ r.label }}</span>
-                    <span class="role-option-desc">{{ r.description }}</span>
-                  </label>
-                }
-              </div>
-            </fieldset>
 
             <!-- Aviso de datos -->
             <p class="auth-data-notice">

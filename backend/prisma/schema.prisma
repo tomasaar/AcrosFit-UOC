@@ -1,0 +1,161 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum UserRole {
+  CLIENT       @map("client")
+  TRAINER      @map("trainer")
+  NUTRITIONIST @map("nutritionist")
+  ADMIN        @map("admin")
+
+  @@map("user_role")
+}
+
+enum AccompanimentStatus {
+  PENDING   @map("pending")
+  ACTIVE    @map("active")
+  PAUSED    @map("paused")
+  COMPLETED @map("completed")
+
+  @@map("accompaniment_status")
+}
+
+enum PlanStatus {
+  DRAFT      @map("draft")
+  PROPOSED   @map("proposed")
+  ACTIVE     @map("active")
+  SUPERSEDED @map("superseded")
+  REJECTED   @map("rejected")
+
+  @@map("plan_status")
+}
+
+enum ChangeStatus {
+  PENDING  @map("pending")
+  ACCEPTED @map("accepted")
+  REJECTED @map("rejected")
+
+  @@map("change_status")
+}
+
+model User {
+  id                 String               @id @default(uuid()) @db.Uuid
+  email              String               @unique @db.VarChar(320)
+  name               String               @db.VarChar(100)
+  passwordHash       String               @map("password_hash") @db.VarChar(255)
+  role               UserRole             @default(CLIENT)
+  createdAt          DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime             @updatedAt @map("updated_at") @db.Timestamptz(6)
+  clientProfile      ClientProfile?
+  professionalProfile ProfessionalProfile?
+  asClient           Accompaniment[]      @relation("AccompanimentClient")
+  asTrainer          Accompaniment[]      @relation("AccompanimentTrainer")
+  asNutritionist     Accompaniment[]      @relation("AccompanimentNutritionist")
+  checkIns           CheckIn[]
+  proposedChanges    PlanChange[]
+
+  @@map("users")
+}
+
+model ClientProfile {
+  id                  String   @id @default(uuid()) @db.Uuid
+  userId              String   @unique @map("user_id") @db.Uuid
+  language            String?  @db.VarChar(10)
+  modality            String?  @db.VarChar(40)
+  objectives          String?
+  preferences         Json     @default("{}")
+  onboardingCompleted Boolean  @default(false) @map("onboarding_completed")
+  createdAt           DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt           DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  user                User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("client_profiles")
+}
+
+model ProfessionalProfile {
+  id          String   @id @default(uuid()) @db.Uuid
+  userId      String   @unique @map("user_id") @db.Uuid
+  specialty   String?  @db.VarChar(120)
+  language    String?  @db.VarChar(10)
+  maxClients  Int      @default(10) @map("max_clients")
+  active      Boolean  @default(false)
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("professional_profiles")
+}
+
+model Accompaniment {
+  id             String               @id @default(uuid()) @db.Uuid
+  clientId       String               @map("client_id") @db.Uuid
+  trainerId      String?              @map("trainer_id") @db.Uuid
+  nutritionistId String?              @map("nutritionist_id") @db.Uuid
+  status         AccompanimentStatus  @default(PENDING)
+  startedAt      DateTime?            @map("started_at") @db.Timestamptz(6)
+  createdAt      DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime             @updatedAt @map("updated_at") @db.Timestamptz(6)
+  client         User                 @relation("AccompanimentClient", fields: [clientId], references: [id], onDelete: Restrict)
+  trainer        User?                @relation("AccompanimentTrainer", fields: [trainerId], references: [id], onDelete: SetNull)
+  nutritionist   User?                @relation("AccompanimentNutritionist", fields: [nutritionistId], references: [id], onDelete: SetNull)
+  plans          Plan[]
+  checkIns       CheckIn[]
+
+  @@index([clientId, status])
+  @@index([trainerId, status])
+  @@index([nutritionistId, status])
+  @@map("accompaniments")
+}
+
+model Plan {
+  id                 String       @id @default(uuid()) @db.Uuid
+  accompanimentId    String       @map("accompaniment_id") @db.Uuid
+  version            Int
+  activityComponent  String?      @map("activity_component")
+  nutritionComponent String?      @map("nutrition_component")
+  rationale          String?
+  status             PlanStatus   @default(DRAFT)
+  createdAt          DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  accompaniment      Accompaniment @relation(fields: [accompanimentId], references: [id], onDelete: Cascade)
+  changes            PlanChange[]
+
+  @@unique([accompanimentId, version])
+  @@index([accompanimentId, status])
+  @@map("plans")
+}
+
+model CheckIn {
+  id              String        @id @default(uuid()) @db.Uuid
+  accompanimentId String        @map("accompaniment_id") @db.Uuid
+  clientId        String        @map("client_id") @db.Uuid
+  progress        String?
+  barriers        String?
+  freeComment     String?       @map("free_comment")
+  submittedAt     DateTime      @default(now()) @map("submitted_at") @db.Timestamptz(6)
+  accompaniment  Accompaniment @relation(fields: [accompanimentId], references: [id], onDelete: Cascade)
+  client          User          @relation(fields: [clientId], references: [id], onDelete: Restrict)
+
+  @@index([accompanimentId, submittedAt])
+  @@map("check_ins")
+}
+
+model PlanChange {
+  id          String      @id @default(uuid()) @db.Uuid
+  planId      String      @map("plan_id") @db.Uuid
+  proposedBy  String      @map("proposed_by") @db.Uuid
+  description String
+  reason      String?
+  status      ChangeStatus @default(PENDING)
+  createdAt   DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+  plan        Plan        @relation(fields: [planId], references: [id], onDelete: Cascade)
+  proposer    User        @relation(fields: [proposedBy], references: [id], onDelete: Restrict)
+
+  @@index([planId, status])
+  @@map("plan_changes")
+}

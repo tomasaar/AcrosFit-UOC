@@ -2,7 +2,9 @@
 <section
   class="hero"
   (mouseenter)="pauseAutoPlay()"
-  (mouseleave)="resumeAutoPlay()">
+  (mouseleave)="resumeAutoPlay()"
+  (touchstart)="onTouchStart($event)"
+  (touchend)="onTouchEnd($event)">
 
   @for (slide of slides(); track slide.id; let i = $index) {
     <div class="hero-slide" [class.active]="i === currentSlide()">
