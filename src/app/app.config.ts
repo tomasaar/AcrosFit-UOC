@@ -10,7 +10,7 @@ import {
   ShieldCheck, Lock, Accessibility,
   Eye, EyeOff, TriangleAlert, Info,
   LogIn, LogOut, UserPlus,
-  Calendar, Clock, Activity, CircleCheck, Check, MessageSquare, Flame,
+  Calendar, Clock, Activity, CircleCheck, Check, MessageSquare, Flame, Sparkles,
 } from 'lucide-angular';
 import { routes } from './app.routes';
 import { authInterceptor } from './core/interceptors/auth.interceptor';
@@ -28,7 +28,7 @@ export const appConfig: ApplicationConfig = {
         ShieldCheck, Lock, Accessibility,
         Eye, EyeOff, TriangleAlert, Info,
         LogIn, LogOut, UserPlus,
-        Calendar, Clock, Activity, CircleCheck, Check, MessageSquare, Flame,
+        Calendar, Clock, Activity, CircleCheck, Check, MessageSquare, Flame, Sparkles,
       })
     ),
   ],

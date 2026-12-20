@@ -1,5 +1,36 @@
 <div class="dashboard-container">
 
+  <!-- Selector de Perfil Activo (Demostración Tripartita del MVP) -->
+  <div class="role-switcher-bar" role="region" aria-label="Selector de perspectiva de perfil">
+    <span class="switcher-label">Perspectiva activa del MVP:</span>
+    <div class="switcher-pills">
+      <button
+        type="button"
+        class="switcher-pill"
+        [class.active]="activeRole() === 'client'"
+        (click)="switchRole('client')">
+        <lucide-icon name="user-round" [size]="15" />
+        <span>Persona asesorada (Laura)</span>
+      </button>
+      <button
+        type="button"
+        class="switcher-pill"
+        [class.active]="activeRole() === 'trainer'"
+        (click)="switchRole('trainer')">
+        <lucide-icon name="dumbbell" [size]="15" />
+        <span>Entrenador (Marcos)</span>
+      </button>
+      <button
+        type="button"
+        class="switcher-pill"
+        [class.active]="activeRole() === 'nutritionist'"
+        (click)="switchRole('nutritionist')">
+        <lucide-icon name="apple" [size]="15" />
+        <span>Nutricionista (Raquel)</span>
+      </button>
+    </div>
+  </div>
+
   <!-- Header de Bienvenida & Resumen -->
   <header class="dash-header">
     <div class="dash-welcome">
@@ -7,20 +38,31 @@
       <div>
         <div class="role-pill">
           <lucide-icon name="shield-check" [size]="14" />
-          <span>{{ currentUser().role === 'client' ? 'Persona Asesorada' : currentUser().role }}</span>
+          <span>{{ currentUser().roleLabel }}</span>
         </div>
         <h1 class="dash-title">Hola, {{ currentUser().name }}</h1>
         <p class="dash-subtitle">
-          Semana 4 de 12 · <strong>Plan Coordinado Activo</strong>
+          @if (activeRole() === 'client') {
+            Semana 4 de 12 · <strong>{{ state().planStatus === 'pending_approval' ? 'Propuesta pendiente de tu consenso' : 'Plan Coordinado Activo' }}</strong>
+          } @else {
+            Acompañamiento activo de <strong>Laura Martínez</strong> · Semana 4 de 12
+          }
         </p>
       </div>
     </div>
 
     <div class="dash-actions">
-      <button type="button" class="btn-checkin" (click)="openCheckIn()">
-        <lucide-icon name="activity" [size]="18" />
-        <span>Hacer Check-in Semanal</span>
-      </button>
+      @if (activeRole() === 'client') {
+        <button type="button" class="btn-checkin" (click)="openCheckIn()">
+          <lucide-icon name="activity" [size]="18" />
+          <span>Hacer Check-in Semanal</span>
+        </button>
+      } @else {
+        <button type="button" class="btn-checkin" (click)="activeTab.set('audit')">
+          <lucide-icon name="layers" [size]="18" />
+          <span>Ver Trazabilidad ({{ auditLogs().length }})</span>
+        </button>
+      }
     </div>
   </header>
 
@@ -43,8 +85,8 @@
       </div>
       <div class="metric-content">
         <span class="metric-label">Sesiones de Actividad</span>
-        <strong class="metric-value">1 / 3</strong>
-        <span class="metric-hint">Próxima: Miércoles (35 min)</span>
+        <strong class="metric-value">{{ completedCount() }} / {{ workouts().length }}</strong>
+        <span class="metric-hint">Plan semanal coordinado</span>
       </div>
     </article>
 
@@ -53,9 +95,9 @@
         <lucide-icon name="refresh-cw" [size]="22" />
       </div>
       <div class="metric-content">
-        <span class="metric-label">Ajustes por Consenso</span>
-        <strong class="metric-value">3 cambios</strong>
-        <span class="metric-hint">100% trazados y aprobados</span>
+        <span class="metric-label">Propuestas Pendientes</span>
+        <strong class="metric-value">{{ pendingProposals().length }}</strong>
+        <span class="metric-hint">{{ pendingProposals().length === 0 ? 'Todo acordado' : 'Requiere revisión por consenso' }}</span>
       </div>
     </article>
 
@@ -64,12 +106,117 @@
         <lucide-icon name="flame" [size]="22" />
       </div>
       <div class="metric-content">
-        <span class="metric-label">Sensación de Energía</span>
-        <strong class="metric-value">4.0 / 5</strong>
-        <span class="metric-hint">+0.5 vs. semana anterior</span>
+        <span class="metric-label">Último Check-in (Energía)</span>
+        <strong class="metric-value">{{ latestCheckIn()?.energy ?? 4 }}.0 / 5</strong>
+        <span class="metric-hint">Descanso: {{ latestCheckIn()?.sleep ?? 4 }}/5</span>
       </div>
     </article>
   </section>
+
+  <!-- BLOQUE INTERACTIVO DE CLIENTE: Propuesta de equipo (CU-04) y Consenso del Plan (CU-06/08) -->
+  @if (activeRole() === 'client') {
+    @if (state().teamStatus === 'proposed') {
+      <section class="mvp-action-card" aria-label="Decisión de asignación de equipo">
+        <div class="mvp-card-head">
+          <div>
+            <span class="mvp-tag">CU-04 · Propuesta explicable de equipo (94% compatibilidad)</span>
+            <h2>Tu equipo recomendado: Marcos Vargas y Raquel Gómez</h2>
+            <p>Seleccionados según tu objetivo de fuerza + carrera progresiva y disponibilidad híbrida.</p>
+          </div>
+          <button type="button" class="btn-primary-action" (click)="confirmTeamAssignment()">
+            <lucide-icon name="check" [size]="16" />
+            <span>Confirmar equipo asignado</span>
+          </button>
+        </div>
+      </section>
+    }
+
+    @if (pendingProposals().length > 0) {
+      <section class="mvp-action-card consensus-card" aria-label="Propuestas pendientes de aprobación">
+        <span class="mvp-tag">CU-06 / CU-08 · Aprobación por consenso</span>
+        <h2>Ajustes propuestos por tu equipo pendientes de tu decisión</h2>
+        @for (prop of pendingProposals(); track prop.id) {
+          <div class="proposal-item">
+            <div class="proposal-info">
+              <strong>{{ prop.domain }} · {{ prop.author }} ({{ prop.createdAt }})</strong>
+              <p class="proposal-summary">{{ prop.targetSummary }}</p>
+              <p class="proposal-reason"><em>Motivo:</em> {{ prop.reason }}</p>
+            </div>
+            <div class="proposal-controls">
+              <input
+                type="text"
+                class="proposal-comment-input"
+                placeholder="Comentario opcional para tu equipo..."
+                [(ngModel)]="proposalComment" />
+              <div class="proposal-btns">
+                <button type="button" class="btn-primary-action" (click)="approveProposal(prop.id)">
+                  <lucide-icon name="check" [size]="16" />
+                  <span>Aprobar ajuste</span>
+                </button>
+                <button type="button" class="btn-secondary-action" (click)="rejectProposal(prop.id)">
+                  <lucide-icon name="x" [size]="16" />
+                  <span>Solicitar revisión</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        }
+      </section>
+    }
+  }
+
+  <!-- BLOQUE INTERACTIVO PROFESIONAL: Contexto del cliente + Editor de Ajuste (Entrenador / Nutricionista) -->
+  @if (activeRole() !== 'client') {
+    <section class="pro-workspace-grid" aria-label="Espacio de trabajo profesional">
+      <article class="mvp-action-card">
+        <span class="mvp-tag">CU-07 · Contexto actualizado de Laura Martínez</span>
+        <h2>Último Check-in semanal reportado</h2>
+        @if (latestCheckIn(); as ci) {
+          <div class="ci-summary-pills">
+            <span>Energía: <strong>{{ ci.energy }}/5</strong></span>
+            <span>Descanso: <strong>{{ ci.sleep }}/5</strong></span>
+            <span>Estrés: <strong>{{ ci.stress === 'low' ? 'Bajo' : (ci.stress === 'medium' ? 'Moderado' : 'Elevado') }}</strong></span>
+            <span>Actualizado: <strong>{{ ci.date }}</strong></span>
+          </div>
+          <p class="ci-barriers"><strong>Barreras declaradas:</strong> {{ ci.barriers || 'Ninguna barrera reportada.' }}</p>
+        }
+      </article>
+
+      <article class="mvp-action-card">
+        <span class="mvp-tag">
+          {{ activeRole() === 'trainer' ? 'CU-05 / CU-08 · Propuesta de Entrenamiento' : 'CU-05 / CU-08 · Propuesta Nutricional' }}
+        </span>
+        <h2>
+          {{ activeRole() === 'trainer' ? 'Proponer ajuste de actividad física' : 'Proponer ajuste nutricional coordinado' }}
+        </h2>
+        <form class="pro-proposal-form" (ngSubmit)="submitProfessionalProposal()">
+          <input
+            type="text"
+            class="proposal-comment-input"
+            [placeholder]="activeRole() === 'trainer' ? 'Ej.: Reducir sesión de viernes a 30 min técnica' : 'Ej.: Añadir cena rápida de recuperación los jueves'"
+            [(ngModel)]="proposalTarget"
+            name="proposalTarget"
+            required />
+          <input
+            type="text"
+            class="proposal-comment-input"
+            placeholder="Motivo técnico / adaptación al check-in..."
+            [(ngModel)]="proposalReason"
+            name="proposalReason"
+            required />
+          <div class="proposal-btns">
+            <button type="submit" class="btn-primary-action">
+              <lucide-icon name="refresh-cw" [size]="16" />
+              <span>Enviar propuesta a Laura</span>
+            </button>
+            @if (proposalSentBanner()) {
+              <span class="sent-ok">Propuesta enviada al flujo de consenso</span>
+            }
+          </div>
+        </form>
+      </article>
+    </section>
+  }
 
   <!-- Tarjeta de Coordinación Tripartita: Tu Equipo -->
   <section class="team-coordination-section" aria-label="Equipo de acompañamiento">
@@ -197,7 +344,7 @@
               type="button"
               class="btn-toggle-session"
               [class.checked]="session.status === 'completed'"
-              (click)="toggleSession(session)"
+              (click)="toggleSession(session.id)"
               [title]="session.status === 'completed' ? 'Marcar como pendiente' : 'Marcar como completada'">
               <lucide-icon [name]="session.status === 'completed' ? 'circle-check' : 'check'" [size]="18" />
               <span>{{ session.status === 'completed' ? 'Completada' : 'Marcar hecha' }}</span>
