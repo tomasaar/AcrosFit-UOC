@@ -158,6 +158,24 @@
               Crear cuenta
             </button>
           </p>
+
+          <div class="demo-access-box" aria-label="Acceso rápido de evaluación por perfil">
+            <span class="demo-access-title">Acceso rápido evaluativo (3 perfiles del MVP):</span>
+            <div class="demo-access-grid">
+              <button type="button" class="demo-role-btn" (click)="loginDemo('client')">
+                <lucide-icon name="user-round" [size]="14" />
+                <span>Laura (Cliente)</span>
+              </button>
+              <button type="button" class="demo-role-btn" (click)="loginDemo('trainer')">
+                <lucide-icon name="dumbbell" [size]="14" />
+                <span>Marcos (Entrenador)</span>
+              </button>
+              <button type="button" class="demo-role-btn" (click)="loginDemo('nutritionist')">
+                <lucide-icon name="apple" [size]="14" />
+                <span>Raquel (Nutricionista)</span>
+              </button>
+            </div>
+          </div>
         </div>
       }
 

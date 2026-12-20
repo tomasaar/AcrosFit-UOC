@@ -66,6 +66,11 @@ export class AuthComponent implements OnInit {
 
   // ── Acciones ──────────────────────────────────────────────────────────────────
 
+  loginDemo(role: 'client' | 'trainer' | 'nutritionist'): void {
+    this.errorMessage.set(null);
+    this.auth.loginAsDemoRole(role);
+  }
+
   switchTab(tab: AuthTab): void {
     this.activeTab.set(tab);
     this.errorMessage.set(null);
@@ -127,7 +132,7 @@ export class AuthComponent implements OnInit {
     if (status === 409)
       return 'Ya existe una cuenta con ese email. Prueba a iniciar sesión.';
     if (status === 0)
-      return 'No se puede conectar con el servidor. Inténtalo más tarde.';
+      return 'No se pudo contactar con la API remota. Puedes usar el acceso evaluativo por perfil justo debajo para probar el MVP.';
     return 'Ha ocurrido un error inesperado. Inténtalo de nuevo.';
   }
 }

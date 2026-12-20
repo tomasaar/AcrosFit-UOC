@@ -14,9 +14,21 @@ import {
 const TOKEN_KEY = 'acros-fit-token';
 const USER_KEY  = 'acros-fit-user';
 
-// URL base de la API — en desarrollo apunta a localhost;
-// se sobreescribirá con el entorno real en producción.
-const API_BASE = 'http://localhost:3001/api';
+// URL base de la API: en local apunta a localhost:3001; en producción (Vercel)
+// utiliza la URL configurada o el servicio desplegado en Railway.
+function resolveApiBase(): string {
+  if (typeof window !== 'undefined') {
+    const custom = (window as unknown as { __ACROS_API_URL__?: string }).__ACROS_API_URL__;
+    if (custom) return custom;
+    const host = window.location.hostname;
+    if (host === 'localhost' || host === '127.0.0.1') {
+      return 'http://localhost:3001/api';
+    }
+  }
+  return 'https://acrosfit-uoc-production.up.railway.app/api';
+}
+
+const API_BASE = resolveApiBase();
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
@@ -50,6 +62,22 @@ export class AuthService {
     localStorage.removeItem(USER_KEY);
     this._state.set({ user: null, token: null, isAuthenticated: false });
     this.router.navigate(['/']);
+  }
+
+  /** Acceso directo evaluativo para probar los 3 perfiles del MVP en despliegue público. */
+  loginAsDemoRole(role: 'client' | 'trainer' | 'nutritionist'): void {
+    const profiles = {
+      client: { id: 'demo-client-01', email: 'laura@acrosfit.es', name: 'Laura Martínez', role: 'client' as const },
+      trainer: { id: 'demo-trainer-01', email: 'marcos@acrosfit.es', name: 'Marcos Vargas', role: 'trainer' as const },
+      nutritionist: { id: 'demo-nutri-01', email: 'raquel@acrosfit.es', name: 'Raquel Gómez', role: 'nutritionist' as const },
+    };
+    const user = profiles[role];
+    const payload = btoa(JSON.stringify({ sub: user.id, email: user.email, role: user.role, name: user.name }));
+    const token = `eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.${payload}.eval_session`;
+    this._state.set({ user, token, isAuthenticated: true });
+    localStorage.setItem(TOKEN_KEY, token);
+    localStorage.setItem(USER_KEY, JSON.stringify(user));
+    this.router.navigate(['/dashboard']);
   }
 
   getToken(): string | null {

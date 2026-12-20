@@ -5,8 +5,18 @@ import { AppModule } from './app.module';
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   app.setGlobalPrefix('api');
+
+  const defaultOrigins = [
+    'http://localhost:4200',
+    'http://localhost:4201',
+    'https://acros-fit-web.vercel.app',
+  ];
+  const envOrigins = process.env.FRONTEND_ORIGIN
+    ? process.env.FRONTEND_ORIGIN.split(',').map(o => o.trim()).filter(Boolean)
+    : [];
+
   app.enableCors({
-    origin: process.env.FRONTEND_ORIGIN?.split(',') ?? ['http://localhost:4201'],
+    origin: [...new Set([...defaultOrigins, ...envOrigins])],
     credentials: true,
   });
   app.useGlobalPipes(
@@ -16,7 +26,7 @@ async function bootstrap() {
       transform: true,
     }),
   );
-  await app.listen(process.env.PORT ?? 3000);
+  await app.listen(process.env.PORT ?? 3001, '0.0.0.0');
 }
 
 void bootstrap();

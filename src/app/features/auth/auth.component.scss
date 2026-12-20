@@ -375,3 +375,52 @@
 
   &:hover { color: var(--brand-hover); }
 }
+
+/* ── Acceso rápido evaluativo ─────────────────────────────────── */
+.demo-access-box {
+  margin-top: 1.25rem;
+  padding: .9rem;
+  border-radius: 10px;
+  border: 1px dashed var(--border-default);
+  background: color-mix(in srgb, var(--brand-primary) 6%, transparent);
+  display: flex;
+  flex-direction: column;
+  gap: .6rem;
+}
+
+.demo-access-title {
+  font-size: .78rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+.demo-access-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .45rem;
+
+  @media (max-width: 520px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.demo-role-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .35rem;
+  padding: .5rem .4rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-default);
+  background: var(--surface-1);
+  color: var(--text-primary);
+  font-size: .76rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color .15s, background .15s;
+
+  &:hover {
+    border-color: var(--brand-primary);
+  }
+}
