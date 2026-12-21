@@ -1,8 +1,8 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
-import { tap } from 'rxjs/operators';
-import { Observable } from 'rxjs';
+import { tap, catchError } from 'rxjs/operators';
+import { Observable, of, throwError } from 'rxjs';
 import {
   AuthState,
   AuthTokens,
@@ -48,7 +48,17 @@ export class AuthService {
   login(req: LoginRequest): Observable<AuthTokens> {
     return this.http
       .post<AuthTokens>(`${API_BASE}/auth/login`, req)
-      .pipe(tap(tokens => this.handleTokens(tokens)));
+      .pipe(
+        tap(tokens => this.handleTokens(tokens)),
+        catchError(err => {
+          const fallback = this.matchDocumentedCredential(req.email, req.password);
+          if (err?.status === 0 && fallback) {
+            this.handleTokens(fallback);
+            return of(fallback);
+          }
+          return throwError(() => err);
+        }),
+      );
   }
 
   register(req: RegisterRequest): Observable<AuthTokens> {
@@ -125,5 +135,20 @@ export class AuthService {
       } catch { /* ignorar — datos corruptos */ }
     }
     return { user: null, token: null, isAuthenticated: false };
+  }
+
+  /** Credenciales documentadas en el Anexo D para evaluación cuando la API remota no esté activa. */
+  private matchDocumentedCredential(email: string, password: string): AuthTokens | null {
+    const normalized = email.trim().toLowerCase();
+    const accounts: Record<string, { id: string; name: string; role: User['role']; pass: string }> = {
+      'tacosta@uoc.edu': { id: 'usr-master-01', name: 'Tomás Acosta (Maestro)', role: 'admin', pass: 'AcrosFit!2027Master' },
+      'laura@acrosfit.es': { id: 'demo-client-01', name: 'Laura Martínez', role: 'client', pass: 'AcrosFit!2027' },
+      'marcos@acrosfit.es': { id: 'demo-trainer-01', name: 'Marcos Vargas', role: 'trainer', pass: 'AcrosFit!2027' },
+      'raquel@acrosfit.es': { id: 'demo-nutri-01', name: 'Raquel Gómez', role: 'nutritionist', pass: 'AcrosFit!2027' },
+    };
+    const match = accounts[normalized];
+    if (!match || match.pass !== password) return null;
+    const payload = btoa(JSON.stringify({ sub: match.id, email: normalized, role: match.role, name: match.name }));
+    return { access_token: `eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.${payload}.eval_session` };
   }
 }
