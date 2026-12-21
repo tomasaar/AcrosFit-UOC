@@ -180,6 +180,16 @@
           </div>
           <p class="ci-barriers"><strong>Barreras declaradas:</strong> {{ ci.barriers || 'Ninguna barrera reportada.' }}</p>
         }
+        @if (rejectedForRole().length > 0) {
+          <div class="revision-alert-box">
+            <strong>Solicitudes de revisión de Laura ({{ rejectedForRole().length }}):</strong>
+            @for (rev of rejectedForRole(); track rev.id) {
+              <p class="revision-alert-item">
+                <em>"{{ rev.targetSummary }}"</em> — Comentario: <strong>{{ rev.clientComment || 'Sin comentario adicional.' }}</strong>
+              </p>
+            }
+          </div>
+        }
       </article>
 
       <article class="mvp-action-card">

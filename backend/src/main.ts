@@ -10,6 +10,7 @@ async function bootstrap() {
     'http://localhost:4200',
     'http://localhost:4201',
     'https://acros-fit-web.vercel.app',
+    'https://acrosfit.vercel.app',
   ];
   const envOrigins = process.env.FRONTEND_ORIGIN
     ? process.env.FRONTEND_ORIGIN.split(',').map(o => o.trim()).filter(Boolean)

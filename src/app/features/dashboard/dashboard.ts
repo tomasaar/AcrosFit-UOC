@@ -68,6 +68,11 @@ export class DashboardComponent {
   protected readonly nutritionPlans = computed(() => this.state().nutrition);
   protected readonly auditLogs = computed(() => this.state().auditLog);
   protected readonly pendingProposals = this.coordSvc.pendingProposals;
+  protected readonly rejectedForRole = computed(() => {
+    const r = this.activeRole();
+    if (r === 'client') return [];
+    return this.state().proposals.filter(p => p.status === 'rejected' && p.authorRole === r);
+  });
   protected readonly latestCheckIn = this.coordSvc.latestCheckIn;
   protected readonly completedCount = this.coordSvc.completedSessionsCount;
 
