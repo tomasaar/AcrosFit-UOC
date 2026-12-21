@@ -77,6 +77,7 @@ export class ProfileComponent implements OnInit {
     };
     this.profileForm = data;
     localStorage.setItem(this.storageKey, JSON.stringify(data));
+    this.coordSvc.setWeeklyTargetDays(data.weeklyDays);
     if (data.name.trim()) {
       this.authSvc.updateUserName(data.name);
     }

@@ -79,6 +79,9 @@ export class DashboardComponent {
   });
   protected readonly latestCheckIn = this.coordSvc.latestCheckIn;
   protected readonly completedCount = this.coordSvc.completedSessionsCount;
+  protected readonly unassignedDays = computed(() =>
+    Math.max(0, (this.state().weeklyTargetDays ?? 3) - this.workouts().length),
+  );
 
   protected readonly activeTab = signal<'workout' | 'nutrition' | 'audit'>('workout');
 

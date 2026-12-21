@@ -87,8 +87,10 @@
       </div>
       <div class="metric-content">
         <span class="metric-label">Sesiones de Actividad</span>
-        <strong class="metric-value">{{ completedCount() }} / {{ workouts().length }}</strong>
-        <span class="metric-hint">Plan semanal coordinado</span>
+        <strong class="metric-value">{{ completedCount() }} / {{ state().weeklyTargetDays ?? workouts().length }}</strong>
+        <span class="metric-hint">
+          {{ unassignedDays() > 0 ? unassignedDays() + ' día(s) disponible(s) por asignar' : 'Plan semanal coordinado' }}
+        </span>
       </div>
     </article>
 
@@ -201,6 +203,12 @@
         <h2>
           {{ activeRole() === 'trainer' ? 'Proponer ajuste de actividad física' : 'Proponer ajuste nutricional coordinado' }}
         </h2>
+        @if (activeRole() === 'trainer' && unassignedDays() > 0) {
+          <div class="revision-alert-box" style="margin-bottom: 0.75rem;">
+            <strong>Disponibilidad ampliada:</strong> Laura tiene <strong>{{ state().weeklyTargetDays }} días/semana</strong> configurados
+            ({{ unassignedDays() }} día adicional disponible para asignar nueva sesión).
+          </div>
+        }
         <form class="pro-proposal-form" (ngSubmit)="submitProfessionalProposal()">
           <input
             type="text"

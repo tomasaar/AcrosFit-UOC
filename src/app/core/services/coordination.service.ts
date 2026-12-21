@@ -54,6 +54,7 @@ export interface AuditEvent {
 export interface MvpState {
   teamStatus: 'proposed' | 'active';
   planStatus: 'active' | 'pending_approval';
+  weeklyTargetDays: number;
   sessions: ActivitySession[];
   nutrition: NutritionItem[];
   checkIns: CheckInEntry[];
@@ -66,6 +67,7 @@ const STORAGE_KEY = 'acros-fit-mvp-state-v1';
 const INITIAL_STATE: MvpState = {
   teamStatus: 'proposed',
   planStatus: 'active',
+  weeklyTargetDays: 3,
   sessions: [
     {
       id: 'w1',
@@ -196,6 +198,28 @@ export class CoordinationService {
           action: 'Confirmó asignación del equipo multiprofesional (Marcos y Raquel)',
           date: 'Ahora mismo',
           reason: 'Aceptación explícita tras revisar compatibilidad.',
+        },
+        ...s.auditLog,
+      ],
+    }));
+  }
+
+  setWeeklyTargetDays(days: number): void {
+    const cleanDays = Math.max(1, Math.min(7, Number(days) || 3));
+    if (cleanDays === this._state().weeklyTargetDays) return;
+    this.updateState(s => ({
+      ...s,
+      weeklyTargetDays: cleanDays,
+      auditLog: [
+        {
+          id: `a-${Date.now()}`,
+          author: 'Laura Martínez',
+          authorRole: 'client',
+          action: `Actualizó su disponibilidad semanal a ${cleanDays} días/semana`,
+          date: 'Ahora mismo',
+          reason: cleanDays > s.sessions.length
+            ? `Queda(n) ${cleanDays - s.sessions.length} día(s) disponible(s) para que el entrenador asigne nueva sesión.`
+            : 'Ajuste de disponibilidad desde Perfil.',
         },
         ...s.auditLog,
       ],
