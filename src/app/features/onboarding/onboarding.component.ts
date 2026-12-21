@@ -90,7 +90,7 @@ export class OnboardingComponent {
 
   finishOnboarding(): void {
     this.isSubmitting.set(true);
-    this.coordSvc.setWeeklyTargetDays(this.form().daysPerWeek);
+    this.coordSvc.setWeeklyTargetDays(this.form().weeklyDays);
     setTimeout(() => {
       this.router.navigate(['/dashboard']);
     }, 800);
