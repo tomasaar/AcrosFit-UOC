@@ -13,6 +13,7 @@ import {
 
 const TOKEN_KEY = 'acros-fit-token';
 const USER_KEY  = 'acros-fit-user';
+const REGISTERED_USERS_KEY = 'acros-fit-registered-users';
 
 // URL base de la API: en local apunta a localhost:3001; en producción (Vercel)
 // utiliza la URL configurada o el servicio desplegado en Railway.
@@ -46,15 +47,14 @@ export class AuthService {
   // ── Operaciones de autenticación ─────────────────────────────────────────────
 
   login(req: LoginRequest): Observable<AuthTokens> {
-    const documented = this.matchDocumentedCredential(req.email, req.password);
-    const isRemote = typeof window !== 'undefined' &&
-      window.location.hostname !== 'localhost' &&
-      window.location.hostname !== '127.0.0.1' &&
-      !(window as unknown as { __ACROS_API_URL__?: string }).__ACROS_API_URL__;
-
-    if (isRemote && documented) {
-      this.handleTokens(documented);
-      return of(documented);
+    const isRemoteNoCustomApi = this.isRemoteWithoutCustomApi();
+    if (isRemoteNoCustomApi) {
+      const tokens = this.tryLocalAuthLogin(req.email, req.password);
+      if (tokens) {
+        this.handleTokens(tokens);
+        return of(tokens);
+      }
+      return throwError(() => ({ status: 401, message: 'Credenciales incorrectas.' }));
     }
 
     return this.http
@@ -62,9 +62,13 @@ export class AuthService {
       .pipe(
         tap(tokens => this.handleTokens(tokens)),
         catchError(err => {
-          if (err?.status === 0 && documented) {
-            this.handleTokens(documented);
-            return of(documented);
+          if (err?.status === 0) {
+            const tokens = this.tryLocalAuthLogin(req.email, req.password);
+            if (tokens) {
+              this.handleTokens(tokens);
+              return of(tokens);
+            }
+            return throwError(() => ({ status: 401, message: 'Credenciales incorrectas.' }));
           }
           return throwError(() => err);
         }),
@@ -72,9 +76,27 @@ export class AuthService {
   }
 
   register(req: RegisterRequest): Observable<AuthTokens> {
+    if (this.isRemoteWithoutCustomApi()) {
+      const res = this.tryLocalRegister(req);
+      if ('status' in res) return throwError(() => res);
+      this.handleTokens(res, '/onboarding');
+      return of(res);
+    }
+
     return this.http
       .post<AuthTokens>(`${API_BASE}/auth/register`, req)
-      .pipe(tap(tokens => this.handleTokens(tokens)));
+      .pipe(
+        tap(tokens => this.handleTokens(tokens, '/onboarding')),
+        catchError(err => {
+          if (err?.status === 0) {
+            const res = this.tryLocalRegister(req);
+            if ('status' in res) return throwError(() => res);
+            this.handleTokens(res, '/onboarding');
+            return of(res);
+          }
+          return throwError(() => err);
+        }),
+      );
   }
 
   logout(): void {
@@ -115,12 +137,12 @@ export class AuthService {
 
   // ── Helpers privados ─────────────────────────────────────────────────────────
 
-  private handleTokens(tokens: AuthTokens): void {
+  private handleTokens(tokens: AuthTokens, redirectTo = '/dashboard'): void {
     const user: User = this.decodeUser(tokens.access_token);
     this._state.set({ user, token: tokens.access_token, isAuthenticated: true });
     localStorage.setItem(TOKEN_KEY, tokens.access_token);
     localStorage.setItem(USER_KEY, JSON.stringify(user));
-    this.router.navigate(['/dashboard']);
+    this.router.navigate([redirectTo]);
   }
 
   /** Decodifica el payload del JWT (sin verificar firma — la verificación es del servidor). */
@@ -156,18 +178,57 @@ export class AuthService {
     return { user: null, token: null, isAuthenticated: false };
   }
 
-  /** Credenciales documentadas en el Anexo D para evaluación cuando la API remota no esté activa. */
-  private matchDocumentedCredential(email: string, password: string): AuthTokens | null {
-    const normalized = email.trim().toLowerCase();
-    const accounts: Record<string, { id: string; name: string; role: User['role']; pass: string }> = {
+  private isRemoteWithoutCustomApi(): boolean {
+    if (typeof window === 'undefined') return false;
+    const custom = (window as unknown as { __ACROS_API_URL__?: string }).__ACROS_API_URL__;
+    if (custom) return false;
+    const host = window.location.hostname;
+    return host !== 'localhost' && host !== '127.0.0.1';
+  }
+
+  private getDocumentedAccounts(): Record<string, { id: string; name: string; role: User['role']; pass: string }> {
+    return {
       'tacosta@uoc.edu': { id: 'usr-master-01', name: 'Tomás Acosta (Maestro)', role: 'admin', pass: 'AcrosFit!2027Master' },
       'laura@acrosfit.es': { id: 'demo-client-01', name: 'Laura Martínez', role: 'client', pass: 'AcrosFit!2027' },
       'marcos@acrosfit.es': { id: 'demo-trainer-01', name: 'Marcos Vargas', role: 'trainer', pass: 'AcrosFit!2027' },
       'raquel@acrosfit.es': { id: 'demo-nutri-01', name: 'Raquel Gómez', role: 'nutritionist', pass: 'AcrosFit!2027' },
     };
-    const match = accounts[normalized];
+  }
+
+  private getRegisteredAccounts(): Record<string, { id: string; name: string; role: User['role']; pass: string }> {
+    try {
+      const raw = localStorage.getItem(REGISTERED_USERS_KEY);
+      return raw ? JSON.parse(raw) : {};
+    } catch {
+      return {};
+    }
+  }
+
+  private tryLocalAuthLogin(email: string, password: string): AuthTokens | null {
+    const normalized = email.trim().toLowerCase();
+    const all = { ...this.getDocumentedAccounts(), ...this.getRegisteredAccounts() };
+    const match = all[normalized];
     if (!match || match.pass !== password) return null;
     const payload = btoa(JSON.stringify({ sub: match.id, email: normalized, role: match.role, name: match.name }));
+    return { access_token: `eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.${payload}.eval_session` };
+  }
+
+  private tryLocalRegister(req: RegisterRequest): AuthTokens | { status: number; message: string } {
+    const normalized = req.email.trim().toLowerCase();
+    const existing = { ...this.getDocumentedAccounts(), ...this.getRegisteredAccounts() };
+    if (existing[normalized]) {
+      return { status: 409, message: 'Ya existe una cuenta con ese correo.' };
+    }
+    const newUser = {
+      id: `usr-${Date.now()}`,
+      name: req.name.trim(),
+      role: 'client' as const,
+      pass: req.password,
+    };
+    const reg = this.getRegisteredAccounts();
+    reg[normalized] = newUser;
+    localStorage.setItem(REGISTERED_USERS_KEY, JSON.stringify(reg));
+    const payload = btoa(JSON.stringify({ sub: newUser.id, email: normalized, role: newUser.role, name: newUser.name }));
     return { access_token: `eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.${payload}.eval_session` };
   }
 }

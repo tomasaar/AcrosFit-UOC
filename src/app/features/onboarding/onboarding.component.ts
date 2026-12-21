@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { LucideAngularModule } from 'lucide-angular';
 import { AuthService } from '../../core/services/auth';
+import { CoordinationService } from '../../core/services/coordination.service';
 
 export interface OnboardingData {
   goal: string;
@@ -26,6 +27,7 @@ export interface OnboardingData {
 })
 export class OnboardingComponent {
   private readonly router = inject(Router);
+  private readonly coordSvc = inject(CoordinationService);
   protected readonly authSvc = inject(AuthService);
 
   // Paso actual (1 a 5)
@@ -88,8 +90,9 @@ export class OnboardingComponent {
 
   finishOnboarding(): void {
     this.isSubmitting.set(true);
+    this.coordSvc.setWeeklyTargetDays(this.form().daysPerWeek);
     setTimeout(() => {
       this.router.navigate(['/dashboard']);
-    }, 1200);
+    }, 800);
   }
 }
