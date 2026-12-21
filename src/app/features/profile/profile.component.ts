@@ -68,6 +68,7 @@ export class ProfileComponent implements OnInit {
       }
     } catch { /* ignore */ }
     this.profileForm.name = this.user().name;
+    this.profileForm.weeklyDays = this.coordSvc.state().weeklyTargetDays;
   }
 
   saveProfile(): void {

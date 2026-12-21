@@ -206,7 +206,7 @@
         @if (activeRole() === 'trainer' && unassignedDays() > 0) {
           <div class="revision-alert-box" style="margin-bottom: 0.75rem;">
             <strong>Disponibilidad ampliada:</strong> Laura tiene <strong>{{ state().weeklyTargetDays }} días/semana</strong> configurados
-            ({{ unassignedDays() }} día adicional disponible para asignar nueva sesión).
+            ({{ unassignedDays() }} {{ unassignedDays() === 1 ? 'día adicional disponible' : 'días adicionales disponibles' }} para asignar nueva sesión).
           </div>
         }
         <form class="pro-proposal-form" (ngSubmit)="submitProfessionalProposal()">
