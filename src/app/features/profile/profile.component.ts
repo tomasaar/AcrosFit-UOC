@@ -5,7 +5,7 @@ import { LucideAngularModule } from 'lucide-angular';
 import { AuthService } from '../../core/services/auth';
 import { CoordinationService } from '../../core/services/coordination.service';
 
-interface ProfileData {
+export interface ProfileData {
   name: string;
   phone: string;
   city: string;
@@ -37,7 +37,7 @@ export class ProfileComponent implements OnInit {
     };
   });
 
-  protected readonly profileForm = signal<ProfileData>({
+  protected profileForm: ProfileData = {
     name: 'Laura Martínez',
     phone: '+34 612 345 678',
     city: 'Barcelona',
@@ -45,7 +45,7 @@ export class ProfileComponent implements OnInit {
     sensitivities: 'Intolerancia leve a la lactosa',
     consentSharing: true,
     consentAnalytics: false,
-  });
+  };
 
   protected readonly saveSuccess = signal(false);
   protected readonly rgpdMessage = signal<string | null>(null);
@@ -58,28 +58,37 @@ export class ProfileComponent implements OnInit {
     try {
       const raw = localStorage.getItem(this.storageKey);
       if (raw) {
-        this.profileForm.set({ ...this.profileForm(), ...JSON.parse(raw) });
+        const parsed = JSON.parse(raw) as Partial<ProfileData>;
+        this.profileForm = {
+          ...this.profileForm,
+          ...parsed,
+          weeklyDays: Number(parsed.weeklyDays ?? this.profileForm.weeklyDays),
+        };
         return;
       }
     } catch { /* ignore */ }
-    this.profileForm.update(f => ({ ...f, name: this.user().name }));
+    this.profileForm.name = this.user().name;
   }
 
   saveProfile(): void {
-    const data = this.profileForm();
+    const data: ProfileData = {
+      ...this.profileForm,
+      weeklyDays: Number(this.profileForm.weeklyDays),
+    };
+    this.profileForm = data;
     localStorage.setItem(this.storageKey, JSON.stringify(data));
     if (data.name.trim()) {
       this.authSvc.updateUserName(data.name);
     }
     this.saveSuccess.set(true);
-    setTimeout(() => this.saveSuccess.set(false), 3000);
+    setTimeout(() => this.saveSuccess.set(false), 3500);
   }
 
   exportMyData(): void {
     const exportPayload = {
       exportedAt: new Date().toISOString(),
       account: this.user(),
-      profile: this.profileForm(),
+      profile: this.profileForm,
       coordinationState: this.coordSvc.state(),
     };
     const blob = new Blob([JSON.stringify(exportPayload, null, 2)], { type: 'application/json' });

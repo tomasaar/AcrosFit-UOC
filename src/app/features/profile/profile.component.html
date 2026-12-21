@@ -23,7 +23,7 @@
   @if (saveSuccess()) {
     <div class="alert-success" role="alert">
       <lucide-icon name="circle-check" [size]="18" />
-      <span>¡Datos personales, preferencias y privacidad guardados correctamente!</span>
+      <span>¡Datos personales, preferencias ({{ profileForm.weeklyDays }} días/semana) y privacidad guardados!</span>
     </div>
   }
 
@@ -34,103 +34,112 @@
     </div>
   }
 
-  <!-- Secciones del Perfil -->
-  <div class="profile-grid">
+  <!-- Formulario completo de Perfil -->
+  <form (ngSubmit)="saveProfile()">
+    <div class="profile-grid">
 
-    <!-- Tarjeta 1: Datos Personales y de Contacto -->
-    <section class="profile-card" aria-labelledby="personal-data-title">
-      <h2 id="personal-data-title" class="card-title">
-        <lucide-icon name="user-round" [size]="18" />
-        <span>Datos Personales</span>
-      </h2>
+      <!-- Tarjeta 1: Datos Personales y de Contacto -->
+      <section class="profile-card" aria-labelledby="personal-data-title">
+        <h2 id="personal-data-title" class="card-title">
+          <lucide-icon name="user-round" [size]="18" />
+          <span>Datos Personales</span>
+        </h2>
 
-      <div class="form-grid">
-        <div class="form-field">
-          <label for="prof-name" class="field-label">Nombre completo</label>
-          <input id="prof-name" name="name" type="text" class="field-input" [(ngModel)]="profileForm().name" />
-        </div>
-
-        <div class="form-field">
-          <label for="prof-email" class="field-label">Correo electrónico</label>
-          <input id="prof-email" name="email" type="email" class="field-input" [value]="user().email" readonly />
-        </div>
-
-        <div class="form-field">
-          <label for="prof-phone" class="field-label">Teléfono de contacto</label>
-          <input id="prof-phone" name="phone" type="tel" class="field-input" [(ngModel)]="profileForm().phone" />
-        </div>
-
-        <div class="form-field">
-          <label for="prof-city" class="field-label">Ciudad / Zona horaria</label>
-          <input id="prof-city" name="city" type="text" class="field-input" [(ngModel)]="profileForm().city" />
-        </div>
-      </div>
-    </section>
-
-    <!-- Tarjeta 2: Preferencias de Acompañamiento -->
-    <section class="profile-card" aria-labelledby="preferences-title">
-      <h2 id="preferences-title" class="card-title">
-        <lucide-icon name="activity" [size]="18" />
-        <span>Acompañamiento y Contexto</span>
-      </h2>
-
-      <div class="form-grid">
-        <div class="form-field">
-          <label for="prof-days" class="field-label">Frecuencia semanal acordada</label>
-          <select id="prof-days" name="weeklyDays" class="field-select" [(ngModel)]="profileForm().weeklyDays">
-            <option [ngValue]="2">2 días por semana</option>
-            <option [ngValue]="3">3 días por semana (Recomendado)</option>
-            <option [ngValue]="4">4 días por semana</option>
-            <option [ngValue]="5">5 días por semana</option>
-          </select>
-        </div>
-
-        <div class="form-field full-width">
-          <label for="prof-sensitivities" class="field-label">Sensibilidades o intolerancias declaradas</label>
-          <input id="prof-sensitivities" name="sensitivities" type="text" class="field-input" [(ngModel)]="profileForm().sensitivities" />
-          <span class="field-hint">Esta información solo es accesible por tu equipo asignado.</span>
-        </div>
-      </div>
-    </section>
-
-    <!-- Tarjeta 3: Privacidad y Derechos RGPD -->
-    <section class="profile-card full-span" aria-labelledby="rgpd-title">
-      <h2 id="rgpd-title" class="card-title">
-        <lucide-icon name="lock" [size]="18" />
-        <span>Gestión de Privacidad y Derechos RGPD</span>
-      </h2>
-
-      <div class="rgpd-list">
-        <label for="prof-sharing" class="rgpd-item">
-          <div class="rgpd-info">
-            <strong>Compartición con equipo profesional</strong>
-            <p>Permite que Marcos (Entrenador) y Raquel (Nutricionista) consulten tus check-ins para sincronizar el plan.</p>
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="prof-name" class="field-label">Nombre completo</label>
+            <input id="prof-name" name="name" type="text" class="field-input" [(ngModel)]="profileForm.name" />
           </div>
-          <input id="prof-sharing" name="consentSharing" type="checkbox" [(ngModel)]="profileForm().consentSharing" class="rgpd-checkbox" />
-        </label>
 
-        <label for="prof-analytics" class="rgpd-item">
-          <div class="rgpd-info">
-            <strong>Analítica anonimizada de usabilidad</strong>
-            <p>Ayuda a mejorar la plataforma sin recopilar datos personales ni de salud identificables.</p>
+          <div class="form-field">
+            <label for="prof-email" class="field-label">Correo electrónico</label>
+            <input id="prof-email" name="email" type="email" class="field-input" [value]="user().email" readonly />
           </div>
-          <input id="prof-analytics" name="consentAnalytics" type="checkbox" [(ngModel)]="profileForm().consentAnalytics" class="rgpd-checkbox" />
-        </label>
+
+          <div class="form-field">
+            <label for="prof-phone" class="field-label">Teléfono de contacto</label>
+            <input id="prof-phone" name="phone" type="tel" class="field-input" [(ngModel)]="profileForm.phone" />
+          </div>
+
+          <div class="form-field">
+            <label for="prof-city" class="field-label">Ciudad / Zona horaria</label>
+            <input id="prof-city" name="city" type="text" class="field-input" [(ngModel)]="profileForm.city" />
+          </div>
+        </div>
+      </section>
+
+      <!-- Tarjeta 2: Preferencias de Acompañamiento -->
+      <section class="profile-card" aria-labelledby="preferences-title">
+        <h2 id="preferences-title" class="card-title">
+          <lucide-icon name="activity" [size]="18" />
+          <span>Acompañamiento y Contexto</span>
+        </h2>
+
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="prof-days" class="field-label">Frecuencia semanal acordada</label>
+            <select id="prof-days" name="weeklyDays" class="field-select" [(ngModel)]="profileForm.weeklyDays">
+              <option [ngValue]="2">2 días por semana</option>
+              <option [ngValue]="3">3 días por semana (Recomendado)</option>
+              <option [ngValue]="4">4 días por semana</option>
+              <option [ngValue]="5">5 días por semana</option>
+            </select>
+          </div>
+
+          <div class="form-field full-width">
+            <label for="prof-sensitivities" class="field-label">Sensibilidades o intolerancias declaradas</label>
+            <input id="prof-sensitivities" name="sensitivities" type="text" class="field-input" [(ngModel)]="profileForm.sensitivities" />
+            <span class="field-hint">Esta información solo es accesible por tu equipo asignado.</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tarjeta 3: Privacidad y Derechos RGPD -->
+      <section class="profile-card full-span" aria-labelledby="rgpd-title">
+        <h2 id="rgpd-title" class="card-title">
+          <lucide-icon name="lock" [size]="18" />
+          <span>Gestión de Privacidad y Derechos RGPD</span>
+        </h2>
+
+        <div class="rgpd-list">
+          <label for="prof-sharing" class="rgpd-item">
+            <div class="rgpd-info">
+              <strong>Compartición con equipo profesional</strong>
+              <p>Permite que Marcos (Entrenador) y Raquel (Nutricionista) consulten tus check-ins para sincronizar el plan.</p>
+            </div>
+            <input id="prof-sharing" name="consentSharing" type="checkbox" [(ngModel)]="profileForm.consentSharing" class="rgpd-checkbox" />
+          </label>
+
+          <label for="prof-analytics" class="rgpd-item">
+            <div class="rgpd-info">
+              <strong>Analítica anonimizada de usabilidad</strong>
+              <p>Ayuda a mejorar la plataforma sin recopilar datos personales ni de salud identificables.</p>
+            </div>
+            <input id="prof-analytics" name="consentAnalytics" type="checkbox" [(ngModel)]="profileForm.consentAnalytics" class="rgpd-checkbox" />
+          </label>
+        </div>
+
+        <div class="rgpd-actions-row">
+          <button type="button" class="btn-rgpd-link" (click)="exportMyData()">Descargar copia de mis datos (Portabilidad)</button>
+          <button type="button" class="btn-rgpd-danger" (click)="requestErasure()">Solicitar supresión de cuenta (Derecho al olvido)</button>
+        </div>
+      </section>
+
+    </div>
+
+    @if (saveSuccess()) {
+      <div class="alert-success" role="status" style="margin-top: 1rem;">
+        <lucide-icon name="circle-check" [size]="18" />
+        <span>¡Cambios guardados ({{ profileForm.weeklyDays }} días/semana)!</span>
       </div>
+    }
 
-      <div class="rgpd-actions-row">
-        <button type="button" class="btn-rgpd-link" (click)="exportMyData()">Descargar copia de mis datos (Portabilidad)</button>
-        <button type="button" class="btn-rgpd-danger" (click)="requestErasure()">Solicitar supresión de cuenta (Derecho al olvido)</button>
-      </div>
-    </section>
-
-  </div>
-
-  <div class="profile-bottom-actions">
-    <button type="button" class="btn-save" (click)="saveProfile()">
-      <lucide-icon name="circle-check" [size]="18" />
-      <span>Guardar Cambios</span>
-    </button>
-  </div>
+    <div class="profile-bottom-actions">
+      <button type="submit" class="btn-save">
+        <lucide-icon name="circle-check" [size]="18" />
+        <span>Guardar Cambios</span>
+      </button>
+    </div>
+  </form>
 
 </main>
