@@ -46,15 +46,25 @@ export class AuthService {
   // ── Operaciones de autenticación ─────────────────────────────────────────────
 
   login(req: LoginRequest): Observable<AuthTokens> {
+    const documented = this.matchDocumentedCredential(req.email, req.password);
+    const isRemote = typeof window !== 'undefined' &&
+      window.location.hostname !== 'localhost' &&
+      window.location.hostname !== '127.0.0.1' &&
+      !(window as unknown as { __ACROS_API_URL__?: string }).__ACROS_API_URL__;
+
+    if (isRemote && documented) {
+      this.handleTokens(documented);
+      return of(documented);
+    }
+
     return this.http
       .post<AuthTokens>(`${API_BASE}/auth/login`, req)
       .pipe(
         tap(tokens => this.handleTokens(tokens)),
         catchError(err => {
-          const fallback = this.matchDocumentedCredential(req.email, req.password);
-          if (err?.status === 0 && fallback) {
-            this.handleTokens(fallback);
-            return of(fallback);
+          if (err?.status === 0 && documented) {
+            this.handleTokens(documented);
+            return of(documented);
           }
           return throwError(() => err);
         }),
