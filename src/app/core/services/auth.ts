@@ -104,6 +104,15 @@ export class AuthService {
     return this._state().token;
   }
 
+  updateUserName(name: string): void {
+    const clean = name.trim();
+    const cur = this._state();
+    if (!clean || !cur.user) return;
+    const updatedUser: User = { ...cur.user, name: clean };
+    this._state.set({ ...cur, user: updatedUser });
+    localStorage.setItem(USER_KEY, JSON.stringify(updatedUser));
+  }
+
   // ── Helpers privados ─────────────────────────────────────────────────────────
 
   private handleTokens(tokens: AuthTokens): void {
