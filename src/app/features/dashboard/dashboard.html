@@ -1,35 +1,37 @@
 <div class="dashboard-container">
 
-  <!-- Selector de Perfil Activo (Demostración Tripartita del MVP) -->
-  <div class="role-switcher-bar" role="region" aria-label="Selector de perspectiva de perfil">
-    <span class="switcher-label">Perspectiva activa del MVP:</span>
-    <div class="switcher-pills">
-      <button
-        type="button"
-        class="switcher-pill"
-        [class.active]="activeRole() === 'client'"
-        (click)="switchRole('client')">
-        <lucide-icon name="user-round" [size]="15" />
-        <span>Persona asesorada (Laura)</span>
-      </button>
-      <button
-        type="button"
-        class="switcher-pill"
-        [class.active]="activeRole() === 'trainer'"
-        (click)="switchRole('trainer')">
-        <lucide-icon name="dumbbell" [size]="15" />
-        <span>Entrenador (Marcos)</span>
-      </button>
-      <button
-        type="button"
-        class="switcher-pill"
-        [class.active]="activeRole() === 'nutritionist'"
-        (click)="switchRole('nutritionist')">
-        <lucide-icon name="apple" [size]="15" />
-        <span>Nutricionista (Raquel)</span>
-      </button>
+  <!-- Selector de Perfil Activo (Solo visible para Usuario Maestro / Admin) -->
+  @if (isMasterAdmin()) {
+    <div class="role-switcher-bar" role="region" aria-label="Selector de perspectiva de perfil">
+      <span class="switcher-label">Supervisión Maestro (cambiar perspectiva):</span>
+      <div class="switcher-pills">
+        <button
+          type="button"
+          class="switcher-pill"
+          [class.active]="activeRole() === 'client'"
+          (click)="switchRole('client')">
+          <lucide-icon name="user-round" [size]="15" />
+          <span>Persona asesorada (Laura)</span>
+        </button>
+        <button
+          type="button"
+          class="switcher-pill"
+          [class.active]="activeRole() === 'trainer'"
+          (click)="switchRole('trainer')">
+          <lucide-icon name="dumbbell" [size]="15" />
+          <span>Entrenador (Marcos)</span>
+        </button>
+        <button
+          type="button"
+          class="switcher-pill"
+          [class.active]="activeRole() === 'nutritionist'"
+          (click)="switchRole('nutritionist')">
+          <lucide-icon name="apple" [size]="15" />
+          <span>Nutricionista (Raquel)</span>
+        </button>
+      </div>
     </div>
-  </div>
+  }
 
   <!-- Header de Bienvenida & Resumen -->
   <header class="dash-header">

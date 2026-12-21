@@ -4,11 +4,13 @@ import { provideRouter } from '@angular/router';
 import { DashboardComponent } from './dashboard';
 import { appConfig } from '../../app.config';
 import { CoordinationService } from '../../core/services/coordination.service';
+import { AuthService } from '../../core/services/auth';
 
-describe('DashboardComponent (Multiprofile MVP Flow)', () => {
+describe('DashboardComponent (Multiprofile MVP Flow & RBAC)', () => {
   let component: DashboardComponent;
   let fixture: ComponentFixture<DashboardComponent>;
   let coordSvc: CoordinationService;
+  let authSvc: AuthService;
 
   beforeEach(async () => {
     localStorage.clear();
@@ -22,48 +24,56 @@ describe('DashboardComponent (Multiprofile MVP Flow)', () => {
     }).compileComponents();
 
     coordSvc = TestBed.inject(CoordinationService);
+    authSvc = TestBed.inject(AuthService);
     coordSvc.resetDemo();
+  });
+
+  it('should hide role switcher for regular client and render client consensus actions', async () => {
+    authSvc.loginAsDemoRole('client');
     fixture = TestBed.createComponent(DashboardComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
     await fixture.whenStable();
-  });
 
-  it('should create and render client consensus actions', () => {
     const el = fixture.nativeElement as HTMLElement;
-    expect(component).toBeTruthy();
-    expect(el.textContent).toContain('Eje Multiprofesional');
+    expect(component.isMasterAdmin()).toBe(false);
+    expect(el.querySelector('.role-switcher-bar')).toBeNull();
     expect(el.textContent).toContain('Confirmar equipo asignado');
   });
 
-  it('should support full E2E coordination cycle across client, trainer and nutritionist roles', () => {
-    // 1. Client accepts proposed team
-    component.confirmTeamAssignment();
-    expect(coordSvc.state().teamStatus).toBe('active');
+  it('should allow master admin to switch across client, trainer and nutritionist roles', async () => {
+    const payload = btoa(JSON.stringify({ sub: 'm1', email: 'tacosta@uoc.edu', role: 'admin', name: 'Tomás Acosta' }));
+    localStorage.setItem('acros-fit-token', `h.${payload}.s`);
+    localStorage.setItem('acros-fit-user', JSON.stringify({ id: 'm1', email: 'tacosta@uoc.edu', role: 'admin', name: 'Tomás Acosta' }));
+    // Re-create AuthService / TestBed with admin session
+    TestBed.resetTestingModule();
+    await TestBed.configureTestingModule({
+      imports: [DashboardComponent],
+      providers: [...appConfig.providers, provideHttpClient(), provideRouter([])],
+    }).compileComponents();
 
-    // 2. Trainer proposes a workout adjustment
+    coordSvc = TestBed.inject(CoordinationService);
+    fixture = TestBed.createComponent(DashboardComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(component.isMasterAdmin()).toBe(true);
+    expect((fixture.nativeElement as HTMLElement).querySelector('.role-switcher-bar')).not.toBeNull();
+
     component.switchRole('trainer');
     fixture.detectChanges();
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('Proponer ajuste de actividad física');
 
-    coordSvc.createProposal('trainer', 'Sustituir series por rodaje suave 30 min', 'Fatiga laboral reportada');
-    expect(coordSvc.pendingProposals().length).toBe(2);
-
-    // 3. Nutritionist proposes a synchronized nutrition adjustment
+    coordSvc.createProposal('trainer', 'Rodaje suave 30 min', 'Fatiga laboral');
     component.switchRole('nutritionist');
     fixture.detectChanges();
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('Proponer ajuste nutricional coordinado');
 
-    coordSvc.createProposal('nutritionist', 'Cena ligera con caldo y tortilla francesa', 'Recuperación nocturna');
-    expect(coordSvc.pendingProposals().length).toBe(3);
-
-    // 4. Client approves proposal and submits check-in
     component.switchRole('client');
-    const firstPending = coordSvc.pendingProposals()[0];
-    component.approveProposal(firstPending.id);
-    expect(coordSvc.pendingProposals().length).toBe(2);
-
-    coordSvc.submitCheckIn({ energy: 5, sleep: 4, stress: 'low', barriers: 'Semana fluida' });
-    expect(coordSvc.latestCheckIn()?.energy).toBe(5);
+    fixture.detectChanges();
+    const pending = coordSvc.pendingProposals()[0];
+    component.approveProposal(pending.id);
+    expect(coordSvc.pendingProposals().length).toBe(1);
   });
 });

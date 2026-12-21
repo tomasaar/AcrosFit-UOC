@@ -23,14 +23,18 @@ export class DashboardComponent {
   protected readonly authSvc = inject(AuthService);
   protected readonly coordSvc = inject(CoordinationService);
 
-  // Permite cambiar de rol activo en la vista para demostrar el flujo tripartito completo
+  // Solo el Usuario Maestro (admin) puede conmutar perspectivas en vivo
+  readonly isMasterAdmin = computed(() => this.authSvc.user()?.role === 'admin');
   protected readonly activeRoleOverride = signal<MvpRole | null>(null);
 
   readonly activeRole = computed<MvpRole>(() => {
-    const override = this.activeRoleOverride();
-    if (override) return override;
-    const role = this.authSvc.user()?.role;
-    if (role === 'trainer' || role === 'nutritionist' || role === 'client') return role;
+    const userRole = this.authSvc.user()?.role;
+    if (userRole === 'admin') {
+      return this.activeRoleOverride() ?? 'client';
+    }
+    if (userRole === 'trainer' || userRole === 'nutritionist' || userRole === 'client') {
+      return userRole;
+    }
     return 'client';
   });
 
@@ -116,6 +120,7 @@ export class DashboardComponent {
   });
 
   switchRole(role: MvpRole): void {
+    if (!this.isMasterAdmin()) return;
     this.activeRoleOverride.set(role);
     this.proposalSentBanner.set(false);
     if (role === 'nutritionist') this.activeTab.set('nutrition');
