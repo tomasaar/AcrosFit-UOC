@@ -280,4 +280,53 @@ export class DashboardComponent {
       sensitivities: ob.sensitivities,
     };
   });
+
+  protected readonly proposalPresets = computed(() => {
+    if (this.activeRole() === 'trainer') {
+      return [
+        {
+          label: 'Fuerza funcional 45 min',
+          target: 'Añadir sesión de Fuerza Funcional + Core (45 min)',
+          reason: 'Adaptada al objetivo principal y disponibilidad semanal del asesorado.',
+        },
+        {
+          label: 'Cardio + Movilidad 35 min',
+          target: 'Añadir sesión de Cardio Progresivo + Movilidad (35 min, RPE 6/10)',
+          reason: 'Mejora cardiovascular sin sobrecarga articular ni fatiga excesiva.',
+        },
+        {
+          label: 'Descarga / Técnica 30 min',
+          target: 'Ajustar sesión a 30 min de técnica y descarga activa',
+          reason: 'Reducción preventiva de carga ante nivel de estrés o fatiga reportada.',
+        },
+      ];
+    }
+    return [
+      {
+        label: 'Desayuno energético',
+        target: 'Pauta de Desayuno energético (08:00): tostada integral, huevo y fruta',
+        reason: 'Estabilidad glucémica y energía sostenida al inicio de la jornada.',
+      },
+      {
+        label: 'Comida peri-entreno',
+        target: 'Comida equilibrada peri-entreno: proteína magra, quinoa y verduras',
+        reason: 'Sincronizada con el horario de entrenamiento y carga semanal.',
+      },
+      {
+        label: 'Cena ligera recuperadora',
+        target: 'Cena ligera recuperadora: crema vegetal con yogur proteico y nueces',
+        reason: 'Digestión suave para optimizar el descanso nocturno.',
+      },
+      {
+        label: 'Menú sin gluten / lactosa',
+        target: 'Pauta adaptada 100% libre de gluten y lactosa en todas las tomas',
+        reason: 'Adaptación clínica a las sensibilidades declaradas por el asesorado.',
+      },
+    ];
+  });
+
+  applyProposalPreset(target: string, reason: string): void {
+    this.proposalTarget.set(target);
+    this.proposalReason.set(reason);
+  }
 }

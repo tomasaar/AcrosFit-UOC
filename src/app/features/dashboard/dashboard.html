@@ -248,6 +248,18 @@
         }} para asignar nueva sesión).
       </div>
       }
+      <div style="margin-bottom: 0.75rem;">
+        <span style="display:block; font-size:0.78rem; font-weight:600; color:var(--text-muted, #64748b); margin-bottom:0.4rem;">
+          Plantillas rápidas ({{ activeRole() === 'trainer' ? 'Entrenamiento' : 'Nutrición' }}):
+        </span>
+        <div class="switcher-pills">
+          @for (preset of proposalPresets(); track preset.label) {
+          <button type="button" class="switcher-pill" (click)="applyProposalPreset(preset.target, preset.reason)">
+            <span>+ {{ preset.label }}</span>
+          </button>
+          }
+        </div>
+      </div>
       <form class="pro-proposal-form" (ngSubmit)="submitProfessionalProposal()">
         <input type="text" class="proposal-comment-input"
           [placeholder]="activeRole() === 'trainer' ? 'Ej.: Reducir sesión de viernes a 30 min técnica' : 'Ej.: Añadir cena rápida de recuperación los jueves'"
