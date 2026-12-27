@@ -5,6 +5,9 @@
   "author": "Tomás Acosta Rodríguez",
   "private": true,
   "license": "UNLICENSED",
+  "engines": {
+    "node": ">=20.11.0"
+  },
   "scripts": {
     "build": "nest build",
     "start": "nest start",
