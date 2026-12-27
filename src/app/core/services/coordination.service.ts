@@ -76,7 +76,9 @@ export interface ClientOnboardingSummary {
 export interface MvpState {
   clientName?: string | null;
   trainerName?: string | null;
+  trainerSpecialty?: string | null;
   nutritionistName?: string | null;
+  nutritionistSpecialty?: string | null;
   clientOnboarding?: ClientOnboardingSummary | null;
   teamStatus: 'proposed' | 'active';
   planStatus: 'active' | 'pending_approval';

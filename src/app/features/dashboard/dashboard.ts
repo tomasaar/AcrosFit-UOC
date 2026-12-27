@@ -132,7 +132,7 @@ export class DashboardComponent {
       trainer: {
         name: trainerName,
         role: 'Entrenador Personal Colegiado',
-        specialty: 'Fuerza adaptada y carrera progresiva',
+        specialty: this.state().trainerSpecialty || 'Actividad física adaptada al perfil',
         avatar: initials(trainerName),
         lastCoordination: 'Hoy, 10:15',
         activeStatus: 'Sincronizado',
@@ -140,7 +140,7 @@ export class DashboardComponent {
       nutritionist: {
         name: nutritionistName,
         role: 'Dietista-Nutricionista',
-        specialty: 'Nutrición deportiva y flexibilidad metabólica',
+        specialty: this.state().nutritionistSpecialty || 'Nutrición coordinada con el entrenamiento',
         avatar: initials(nutritionistName),
         lastCoordination: 'Ayer, 18:30',
         activeStatus: 'Sincronizada',

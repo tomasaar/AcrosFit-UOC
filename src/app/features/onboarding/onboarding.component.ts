@@ -58,12 +58,14 @@ export class OnboardingComponent {
 
   protected readonly proposedTrainer = computed(() => {
     const name = this.coordSvc.state().trainerName || 'Sin entrenador asignado';
-    return { name, initials: this.coordSvc.state().trainerName ? this.initials(name) : 'EN' };
+    const specialty = this.coordSvc.state().trainerSpecialty || 'Especialista en actividad física adaptada al perfil.';
+    return { name, specialty, initials: this.coordSvc.state().trainerName ? this.initials(name) : 'EN' };
   });
 
   protected readonly proposedNutritionist = computed(() => {
     const name = this.coordSvc.state().nutritionistName || 'Sin nutricionista asignado';
-    return { name, initials: this.coordSvc.state().nutritionistName ? this.initials(name) : 'NU' };
+    const specialty = this.coordSvc.state().nutritionistSpecialty || 'Especialista en nutrición deportiva y hábitos sostenibles.';
+    return { name, specialty, initials: this.coordSvc.state().nutritionistName ? this.initials(name) : 'NU' };
   });
 
   setGoal(val: string): void {

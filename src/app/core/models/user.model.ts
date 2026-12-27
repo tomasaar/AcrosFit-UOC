@@ -21,6 +21,7 @@ export interface RegisterRequest {
   password: string;
   name: string;
   role?: 'client' | 'trainer' | 'nutritionist';
+  specialty?: string;
 }
 
 export interface AuthState {

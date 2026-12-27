@@ -27,53 +27,76 @@ export class MvpService {
     return null;
   }
 
+  private async pickBestProfessional(role: UserRole, clientContextText: string) {
+    const candidates = await this.prisma.user.findMany({
+      where: { role, isBlocked: false },
+      include: { professionalProfile: { select: { specialty: true } } },
+      orderBy: { createdAt: 'asc' },
+    });
+    if (candidates.length <= 1 || !clientContextText.trim()) {
+      return candidates[0] ?? null;
+    }
+    const tokens = clientContextText
+      .toLowerCase()
+      .split(/[\s,.;:/()]+/)
+      .filter((t) => t.length >= 4);
+    let best = candidates[0];
+    let bestScore = -1;
+    for (const c of candidates) {
+      const spec = (c.professionalProfile?.specialty ?? '').toLowerCase();
+      const score = tokens.reduce((acc, tok) => (spec.includes(tok) ? acc + 1 : acc), 0);
+      if (score > bestScore) {
+        bestScore = score;
+        best = c;
+      }
+    }
+    return best;
+  }
+
   private async ensureAccompanimentAndPlan(clientId: string) {
+    const proInclude = {
+      client: { select: { id: true, name: true, email: true } },
+      trainer: { select: { id: true, name: true, email: true, professionalProfile: { select: { specialty: true } } } },
+      nutritionist: { select: { id: true, name: true, email: true, professionalProfile: { select: { specialty: true } } } },
+    };
     let acc = await this.prisma.accompaniment.findFirst({
       where: { clientId },
       orderBy: { createdAt: 'desc' },
-      include: {
-        client: { select: { id: true, name: true, email: true } },
-        trainer: { select: { id: true, name: true, email: true } },
-        nutritionist: { select: { id: true, name: true, email: true } },
-      },
+      include: proInclude,
     });
 
-    if (!acc) {
-      const trainer = await this.prisma.user.findFirst({ where: { role: UserRole.TRAINER, isBlocked: false } });
-      const nutritionist = await this.prisma.user.findFirst({ where: { role: UserRole.NUTRITIONIST, isBlocked: false } });
-      acc = await this.prisma.accompaniment.create({
-        data: {
-          clientId,
-          trainerId: trainer?.id ?? null,
-          nutritionistId: nutritionist?.id ?? null,
-          status: AccompanimentStatus.PENDING,
-        },
-        include: {
-          client: { select: { id: true, name: true, email: true } },
-          trainer: { select: { id: true, name: true, email: true } },
-          nutritionist: { select: { id: true, name: true, email: true } },
-        },
-      });
-    } else if (!acc.trainerId || !acc.nutritionistId) {
-      const trainer = !acc.trainerId
-        ? await this.prisma.user.findFirst({ where: { role: UserRole.TRAINER, isBlocked: false } })
-        : null;
-      const nutritionist = !acc.nutritionistId
-        ? await this.prisma.user.findFirst({ where: { role: UserRole.NUTRITIONIST, isBlocked: false } })
-        : null;
-      if (trainer || nutritionist) {
-        acc = await this.prisma.accompaniment.update({
-          where: { id: acc.id },
+    if (!acc || !acc.trainerId || !acc.nutritionistId) {
+      const cp = await this.prisma.clientProfile.findUnique({ where: { userId: clientId } });
+      const prefs = (cp?.preferences as Record<string, any>) || {};
+      const contextText = `${prefs.goal ?? ''} ${prefs.dietPreference ?? ''} ${prefs.sensitivities ?? ''} ${prefs.workContext ?? ''}`;
+
+      if (!acc) {
+        const trainer = await this.pickBestProfessional(UserRole.TRAINER, contextText);
+        const nutritionist = await this.pickBestProfessional(UserRole.NUTRITIONIST, contextText);
+        acc = await this.prisma.accompaniment.create({
           data: {
-            ...(trainer ? { trainerId: trainer.id } : {}),
-            ...(nutritionist ? { nutritionistId: nutritionist.id } : {}),
+            clientId,
+            trainerId: trainer?.id ?? null,
+            nutritionistId: nutritionist?.id ?? null,
+            status: AccompanimentStatus.PENDING,
           },
-          include: {
-            client: { select: { id: true, name: true, email: true } },
-            trainer: { select: { id: true, name: true, email: true } },
-            nutritionist: { select: { id: true, name: true, email: true } },
-          },
+          include: proInclude,
         });
+      } else {
+        const trainer = !acc.trainerId ? await this.pickBestProfessional(UserRole.TRAINER, contextText) : null;
+        const nutritionist = !acc.nutritionistId
+          ? await this.pickBestProfessional(UserRole.NUTRITIONIST, contextText)
+          : null;
+        if (trainer || nutritionist) {
+          acc = await this.prisma.accompaniment.update({
+            where: { id: acc.id },
+            data: {
+              ...(trainer ? { trainerId: trainer.id } : {}),
+              ...(nutritionist ? { nutritionistId: nutritionist.id } : {}),
+            },
+            include: proInclude,
+          });
+        }
       }
     }
 
@@ -196,7 +219,9 @@ export class MvpService {
     return {
       clientName: acc.client.name,
       trainerName: acc.trainer?.name ?? null,
+      trainerSpecialty: acc.trainer?.professionalProfile?.specialty ?? null,
       nutritionistName: acc.nutritionist?.name ?? null,
+      nutritionistSpecialty: acc.nutritionist?.professionalProfile?.specialty ?? null,
       clientOnboarding: {
         goal: prefs.goal ?? null,
         weeklyDays: weeklyTargetDays,

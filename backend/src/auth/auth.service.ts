@@ -53,7 +53,14 @@ export class AuthService {
             role: assignedRole,
             ...(assignedRole === UserRole.CLIENT
               ? { clientProfile: { create: {} } }
-              : { professionalProfile: { create: { active: true } } }),
+              : {
+                  professionalProfile: {
+                    create: {
+                      active: true,
+                      specialty: dto.specialty?.trim() || null,
+                    },
+                  },
+                }),
           },
           select: userSelect,
         });

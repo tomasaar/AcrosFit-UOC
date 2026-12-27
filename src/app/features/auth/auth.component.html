@@ -273,6 +273,25 @@
               </div>
             </div>
 
+            @if (registerForm.get('role')?.value !== 'client') {
+              <div class="form-group">
+                <label for="reg-specialty" class="form-label">¿En qué te especializas? (para emparejamiento con asesorados)</label>
+                <select id="reg-specialty" formControlName="specialty" class="form-input">
+                  @if (registerForm.get('role')?.value === 'trainer') {
+                    <option value="Fuerza funcional y energía laboral">Fuerza funcional y energía laboral</option>
+                    <option value="Carrera progresiva y resistencia">Carrera progresiva y resistencia</option>
+                    <option value="Movilidad, postura y control del estrés">Movilidad, postura y control del estrés</option>
+                    <option value="Composición corporal y recomposición">Composición corporal y recomposición</option>
+                  } @else {
+                    <option value="Nutrición deportiva y flexibilidad metabólica">Nutrición deportiva y flexibilidad metabólica</option>
+                    <option value="Energía diaria y rendimiento laboral">Energía diaria y rendimiento laboral</option>
+                    <option value="Nutrición clínica, alergias e intolerancias">Nutrición clínica, alergias e intolerancias</option>
+                    <option value="Alimentación vegetariana / plant-based">Alimentación vegetariana / plant-based</option>
+                  }
+                </select>
+              </div>
+            }
+
             <!-- Aviso de datos -->
             <p class="auth-data-notice">
               <lucide-icon name="info" [size]="14" />

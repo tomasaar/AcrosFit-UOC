@@ -59,23 +59,30 @@ export class AuthComponent implements OnInit {
   });
 
   protected readonly registerForm: FormGroup = this.fb.group({
-    name:     ['', [Validators.required, Validators.minLength(2)]],
-    email:    ['', [Validators.required, Validators.email]],
-    password: ['', [Validators.required, Validators.minLength(12)]],
-    role:     ['client', [Validators.required]],
+    name:      ['', [Validators.required, Validators.minLength(2)]],
+    email:     ['', [Validators.required, Validators.email]],
+    password:  ['', [Validators.required, Validators.minLength(12)]],
+    role:      ['client', [Validators.required]],
+    specialty: [''],
   });
 
   // ── Acciones ──────────────────────────────────────────────────────────────────
 
   setRegisterRole(role: 'client' | 'trainer' | 'nutritionist'): void {
-    this.registerForm.patchValue({ role });
+    const defaultSpecialty =
+      role === 'trainer'
+        ? 'Fuerza funcional y energía laboral'
+        : role === 'nutritionist'
+          ? 'Nutrición deportiva y flexibilidad metabólica'
+          : '';
+    this.registerForm.patchValue({ role, specialty: defaultSpecialty });
   }
 
   switchTab(tab: AuthTab): void {
     this.activeTab.set(tab);
     this.errorMessage.set(null);
     this.loginForm.reset();
-    this.registerForm.reset({ role: 'client' });
+    this.registerForm.reset({ role: 'client', specialty: '' });
   }
 
   togglePassword(): void {

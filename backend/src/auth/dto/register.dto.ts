@@ -18,4 +18,9 @@ export class RegisterDto {
   @IsOptional()
   @IsIn(['client', 'trainer', 'nutritionist'])
   role?: 'client' | 'trainer' | 'nutritionist';
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  specialty?: string;
 }
