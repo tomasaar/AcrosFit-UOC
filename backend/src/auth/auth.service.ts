@@ -1,5 +1,6 @@
 import {
   ConflictException,
+  ForbiddenException,
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
@@ -78,20 +79,28 @@ export class AuthService {
       throw new UnauthorizedException('Correo o contraseña incorrectos.');
     }
 
+    if (user.isBlocked) {
+      throw new ForbiddenException('Tu cuenta ha sido bloqueada por el administrador.');
+    }
+
     return this.issueAccessToken(user);
   }
 
   async getMe(id: string) {
     const user = await this.prisma.user.findUnique({
       where: { id },
-      select: userSelect,
+      select: { ...userSelect, isBlocked: true },
     });
     if (!user) {
       throw new UnauthorizedException('La sesión ya no es válida.');
     }
+    if (user.isBlocked) {
+      throw new ForbiddenException('Tu cuenta ha sido bloqueada por el administrador.');
+    }
+    const { isBlocked: _, ...safeUser } = user;
     return {
-      ...user,
-      role: user.role.toLowerCase(),
+      ...safeUser,
+      role: safeUser.role.toLowerCase(),
     };
   }
 

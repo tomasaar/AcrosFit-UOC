@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Post, Put, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Patch, Post, Put, UseGuards } from '@nestjs/common';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import { AuthUser } from '../auth/interfaces/auth-user.interface';
@@ -62,5 +62,20 @@ export class MvpController {
   @Put('profile')
   updateProfile(@CurrentUser() user: AuthUser, @Body() body: any) {
     return this.mvpService.updateProfile(user, body);
+  }
+
+  @Get('admin/users')
+  listAdminUsers(@CurrentUser() user: AuthUser) {
+    return this.mvpService.listAllUsers(user);
+  }
+
+  @Patch('admin/users/:id/toggle-block')
+  toggleBlockUser(@CurrentUser() user: AuthUser, @Param('id') id: string) {
+    return this.mvpService.toggleBlockUser(user, id);
+  }
+
+  @Delete('admin/users/:id')
+  deleteAdminUser(@CurrentUser() user: AuthUser, @Param('id') id: string) {
+    return this.mvpService.deleteUser(user, id);
   }
 }

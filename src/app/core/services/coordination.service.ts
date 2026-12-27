@@ -53,6 +53,15 @@ export interface AuditEvent {
   reason?: string;
 }
 
+export interface AdminUser {
+  id: string;
+  email: string;
+  name: string;
+  role: 'client' | 'trainer' | 'nutritionist' | 'admin';
+  isBlocked: boolean;
+  createdAt: string;
+}
+
 export interface MvpState {
   clientName?: string;
   trainerName?: string;
@@ -84,6 +93,7 @@ export class CoordinationService {
   private readonly authSvc = inject(AuthService);
 
   private readonly _state = signal<MvpState>(structuredClone(EMPTY_STATE));
+  private readonly _adminUsers = signal<AdminUser[]>([]);
   private readonly _loading = signal(false);
   private readonly _error = signal<string | null>(null);
 
@@ -92,13 +102,20 @@ export class CoordinationService {
       const u = this.authSvc.user();
       if (u && this.authSvc.getToken()) {
         this.loadState();
+        if (u.role === 'admin') {
+          this.loadAdminUsers();
+        } else {
+          this._adminUsers.set([]);
+        }
       } else {
         this._state.set(structuredClone(EMPTY_STATE));
+        this._adminUsers.set([]);
       }
     });
   }
 
   readonly state = this._state.asReadonly();
+  readonly adminUsers = this._adminUsers.asReadonly();
   readonly loading = this._loading.asReadonly();
   readonly error = this._error.asReadonly();
 
@@ -182,5 +199,26 @@ export class CoordinationService {
         next: (s) => this._state.set(s),
         error: (err) => this._error.set(err?.error?.message || 'No se pudo registrar tu decisión.'),
       });
+  }
+
+  loadAdminUsers(): void {
+    this.http.get<AdminUser[]>(`${API_BASE}/mvp/admin/users`).subscribe({
+      next: (users) => this._adminUsers.set(users),
+      error: (err) => this._error.set(err?.error?.message || 'No se pudo cargar el listado de perfiles.'),
+    });
+  }
+
+  toggleBlockUser(userId: string): void {
+    this.http.patch<AdminUser[]>(`${API_BASE}/mvp/admin/users/${userId}/toggle-block`, {}).subscribe({
+      next: (users) => this._adminUsers.set(users),
+      error: (err) => this._error.set(err?.error?.message || 'No se pudo actualizar el estado del usuario.'),
+    });
+  }
+
+  deleteAdminUser(userId: string): void {
+    this.http.delete<AdminUser[]>(`${API_BASE}/mvp/admin/users/${userId}`).subscribe({
+      next: (users) => this._adminUsers.set(users),
+      error: (err) => this._error.set(err?.error?.message || 'No se pudo eliminar el usuario.'),
+    });
   }
 }

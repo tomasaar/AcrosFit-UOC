@@ -50,6 +50,7 @@ model User {
   name               String               @db.VarChar(100)
   passwordHash       String               @map("password_hash") @db.VarChar(255)
   role               UserRole             @default(CLIENT)
+  isBlocked          Boolean              @default(false) @map("is_blocked")
   createdAt          DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt          DateTime             @updatedAt @map("updated_at") @db.Timestamptz(6)
   clientProfile      ClientProfile?

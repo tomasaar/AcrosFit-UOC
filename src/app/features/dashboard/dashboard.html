@@ -11,7 +11,7 @@
           [class.active]="activeRole() === 'client'"
           (click)="switchRole('client')">
           <lucide-icon name="user-round" [size]="15" />
-          <span>Persona asesorada (Laura)</span>
+          <span>Persona asesorada ({{ clientFirstName() }})</span>
         </button>
         <button
           type="button"
@@ -19,7 +19,7 @@
           [class.active]="activeRole() === 'trainer'"
           (click)="switchRole('trainer')">
           <lucide-icon name="dumbbell" [size]="15" />
-          <span>Entrenador (Marcos)</span>
+          <span>Entrenador ({{ trainerDisplayName().split(' ')[0] }})</span>
         </button>
         <button
           type="button"
@@ -27,7 +27,7 @@
           [class.active]="activeRole() === 'nutritionist'"
           (click)="switchRole('nutritionist')">
           <lucide-icon name="apple" [size]="15" />
-          <span>Nutricionista (Raquel)</span>
+          <span>Nutricionista ({{ nutritionistDisplayName().split(' ')[0] }})</span>
         </button>
       </div>
     </div>
@@ -318,6 +318,16 @@
       <lucide-icon name="layers" [size]="18" />
       <span>Trazabilidad y Decisiones</span>
     </button>
+    @if (isMasterAdmin()) {
+      <button
+        type="button"
+        class="tab-btn"
+        [class.active]="activeTab() === 'admin-users'"
+        (click)="openAdminUsersTab()">
+        <lucide-icon name="shield-check" [size]="18" />
+        <span>Gestión de Perfiles ({{ adminUsers().length }})</span>
+      </button>
+    }
   </nav>
 
   <!-- CONTENIDO: Tab 1 - Actividad Física -->
@@ -375,6 +385,81 @@
     </section>
   }
 
+  <!-- CONTENIDO: Tab 4 - Gestión de Perfiles (Solo Perfil Maestro) -->
+  @if (isMasterAdmin() && activeTab() === 'admin-users') {
+    <section class="tab-panel" aria-label="Gestión administrativa de perfiles">
+      <div class="panel-intro">
+        <div>
+          <h2 class="panel-title">Gestión de Perfiles Registrados (Perfil Maestro)</h2>
+          <p class="panel-desc">
+            Supervisa todas las cuentas registradas en Supabase y decide si bloquear, desbloquear o eliminar un perfil.
+          </p>
+        </div>
+        <button type="button" class="btn-toggle-session" (click)="openAdminUsersTab()">
+          <lucide-icon name="refresh-cw" [size]="16" />
+          <span>Actualizar lista</span>
+        </button>
+      </div>
+
+      <div class="sessions-list">
+        @for (u of adminUsers(); track u.id) {
+          <article class="session-card" [class.done]="!u.isBlocked">
+            <div class="session-main">
+              <div class="session-day-col">
+                <span class="session-day">{{ u.role === 'admin' ? 'Maestro' : (u.role === 'trainer' ? 'Entrenador' : (u.role === 'nutritionist' ? 'Nutricionista' : 'Cliente')) }}</span>
+                <span class="session-type">{{ u.isBlocked ? 'Bloqueado' : 'Activo' }}</span>
+              </div>
+              <div class="session-details">
+                <div class="session-heading">
+                  <h3 class="session-title">{{ u.name }}</h3>
+                  <span class="session-duration">{{ u.email }}</span>
+                </div>
+                <p class="session-notes">
+                  <lucide-icon name="clock" [size]="14" />
+                  <span>Alta: {{ u.createdAt | date:'short' }}</span>
+                </p>
+              </div>
+            </div>
+
+            @if (u.role !== 'admin') {
+              <div style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
+                <button
+                  type="button"
+                  class="btn-toggle-session"
+                  [class.checked]="u.isBlocked"
+                  (click)="toggleBlockAdminUser(u.id)">
+                  <span>{{ u.isBlocked ? 'Desbloquear' : 'Bloquear' }}</span>
+                </button>
+                @if (confirmDeleteId() === u.id) {
+                  <button
+                    type="button"
+                    class="btn-toggle-session"
+                    style="background:#dc2626;color:#fff;border-color:#dc2626;"
+                    (click)="confirmDeleteAdminUser(u.id)">
+                    <span>Confirmar eliminación</span>
+                  </button>
+                  <button type="button" class="btn-toggle-session" (click)="cancelDeleteAdminUser()">
+                    <span>Cancelar</span>
+                  </button>
+                } @else {
+                  <button
+                    type="button"
+                    class="btn-toggle-session"
+                    style="color:#dc2626;border-color:#fca5a5;"
+                    (click)="requestDeleteAdminUser(u.id)">
+                    <span>Eliminar</span>
+                  </button>
+                }
+              </div>
+            } @else {
+              <span class="pro-pill trainer-pill">Cuenta Maestro</span>
+            }
+          </article>
+        }
+      </div>
+    </section>
+  }
+
   <!-- CONTENIDO: Tab 2 - Plan Nutricional -->
   @if (activeTab() === 'nutrition') {
     <section class="tab-panel" aria-label="Plan nutricional coordinado">
@@ -407,6 +492,81 @@
               <lucide-icon name="sparkles" [size]="14" class="advice-icon" />
               <p><strong>Criterio profesional:</strong> {{ item.advice }}</p>
             </div>
+          </article>
+        }
+      </div>
+    </section>
+  }
+
+  <!-- CONTENIDO: Tab 4 - Gestión de Perfiles (Solo Perfil Maestro) -->
+  @if (isMasterAdmin() && activeTab() === 'admin-users') {
+    <section class="tab-panel" aria-label="Gestión administrativa de perfiles">
+      <div class="panel-intro">
+        <div>
+          <h2 class="panel-title">Gestión de Perfiles Registrados (Perfil Maestro)</h2>
+          <p class="panel-desc">
+            Supervisa todas las cuentas registradas en Supabase y decide si bloquear, desbloquear o eliminar un perfil.
+          </p>
+        </div>
+        <button type="button" class="btn-toggle-session" (click)="openAdminUsersTab()">
+          <lucide-icon name="refresh-cw" [size]="16" />
+          <span>Actualizar lista</span>
+        </button>
+      </div>
+
+      <div class="sessions-list">
+        @for (u of adminUsers(); track u.id) {
+          <article class="session-card" [class.done]="!u.isBlocked">
+            <div class="session-main">
+              <div class="session-day-col">
+                <span class="session-day">{{ u.role === 'admin' ? 'Maestro' : (u.role === 'trainer' ? 'Entrenador' : (u.role === 'nutritionist' ? 'Nutricionista' : 'Cliente')) }}</span>
+                <span class="session-type">{{ u.isBlocked ? 'Bloqueado' : 'Activo' }}</span>
+              </div>
+              <div class="session-details">
+                <div class="session-heading">
+                  <h3 class="session-title">{{ u.name }}</h3>
+                  <span class="session-duration">{{ u.email }}</span>
+                </div>
+                <p class="session-notes">
+                  <lucide-icon name="clock" [size]="14" />
+                  <span>Alta: {{ u.createdAt | date:'short' }}</span>
+                </p>
+              </div>
+            </div>
+
+            @if (u.role !== 'admin') {
+              <div style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
+                <button
+                  type="button"
+                  class="btn-toggle-session"
+                  [class.checked]="u.isBlocked"
+                  (click)="toggleBlockAdminUser(u.id)">
+                  <span>{{ u.isBlocked ? 'Desbloquear' : 'Bloquear' }}</span>
+                </button>
+                @if (confirmDeleteId() === u.id) {
+                  <button
+                    type="button"
+                    class="btn-toggle-session"
+                    style="background:#dc2626;color:#fff;border-color:#dc2626;"
+                    (click)="confirmDeleteAdminUser(u.id)">
+                    <span>Confirmar eliminación</span>
+                  </button>
+                  <button type="button" class="btn-toggle-session" (click)="cancelDeleteAdminUser()">
+                    <span>Cancelar</span>
+                  </button>
+                } @else {
+                  <button
+                    type="button"
+                    class="btn-toggle-session"
+                    style="color:#dc2626;border-color:#fca5a5;"
+                    (click)="requestDeleteAdminUser(u.id)">
+                    <span>Eliminar</span>
+                  </button>
+                }
+              </div>
+            } @else {
+              <span class="pro-pill trainer-pill">Cuenta Maestro</span>
+            }
           </article>
         }
       </div>
@@ -448,6 +608,81 @@
                 </div>
               }
             </div>
+          </article>
+        }
+      </div>
+    </section>
+  }
+
+  <!-- CONTENIDO: Tab 4 - Gestión de Perfiles (Solo Perfil Maestro) -->
+  @if (isMasterAdmin() && activeTab() === 'admin-users') {
+    <section class="tab-panel" aria-label="Gestión administrativa de perfiles">
+      <div class="panel-intro">
+        <div>
+          <h2 class="panel-title">Gestión de Perfiles Registrados (Perfil Maestro)</h2>
+          <p class="panel-desc">
+            Supervisa todas las cuentas registradas en Supabase y decide si bloquear, desbloquear o eliminar un perfil.
+          </p>
+        </div>
+        <button type="button" class="btn-toggle-session" (click)="openAdminUsersTab()">
+          <lucide-icon name="refresh-cw" [size]="16" />
+          <span>Actualizar lista</span>
+        </button>
+      </div>
+
+      <div class="sessions-list">
+        @for (u of adminUsers(); track u.id) {
+          <article class="session-card" [class.done]="!u.isBlocked">
+            <div class="session-main">
+              <div class="session-day-col">
+                <span class="session-day">{{ u.role === 'admin' ? 'Maestro' : (u.role === 'trainer' ? 'Entrenador' : (u.role === 'nutritionist' ? 'Nutricionista' : 'Cliente')) }}</span>
+                <span class="session-type">{{ u.isBlocked ? 'Bloqueado' : 'Activo' }}</span>
+              </div>
+              <div class="session-details">
+                <div class="session-heading">
+                  <h3 class="session-title">{{ u.name }}</h3>
+                  <span class="session-duration">{{ u.email }}</span>
+                </div>
+                <p class="session-notes">
+                  <lucide-icon name="clock" [size]="14" />
+                  <span>Alta: {{ u.createdAt | date:'short' }}</span>
+                </p>
+              </div>
+            </div>
+
+            @if (u.role !== 'admin') {
+              <div style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
+                <button
+                  type="button"
+                  class="btn-toggle-session"
+                  [class.checked]="u.isBlocked"
+                  (click)="toggleBlockAdminUser(u.id)">
+                  <span>{{ u.isBlocked ? 'Desbloquear' : 'Bloquear' }}</span>
+                </button>
+                @if (confirmDeleteId() === u.id) {
+                  <button
+                    type="button"
+                    class="btn-toggle-session"
+                    style="background:#dc2626;color:#fff;border-color:#dc2626;"
+                    (click)="confirmDeleteAdminUser(u.id)">
+                    <span>Confirmar eliminación</span>
+                  </button>
+                  <button type="button" class="btn-toggle-session" (click)="cancelDeleteAdminUser()">
+                    <span>Cancelar</span>
+                  </button>
+                } @else {
+                  <button
+                    type="button"
+                    class="btn-toggle-session"
+                    style="color:#dc2626;border-color:#fca5a5;"
+                    (click)="requestDeleteAdminUser(u.id)">
+                    <span>Eliminar</span>
+                  </button>
+                }
+              </div>
+            } @else {
+              <span class="pro-pill trainer-pill">Cuenta Maestro</span>
+            }
           </article>
         }
       </div>

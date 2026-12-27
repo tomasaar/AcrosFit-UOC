@@ -403,4 +403,86 @@ export class MvpService {
     });
     return this.getProfile(user);
   }
+
+  // ── Gestión de usuarios (exclusivo del perfil maestro ADMIN) ─────────────
+
+  private assertMasterAdmin(user: AuthUser) {
+    if (user.role !== 'admin') {
+      throw new ForbiddenException('Solo el perfil maestro puede gestionar usuarios.');
+    }
+  }
+
+  async listAllUsers(user: AuthUser) {
+    this.assertMasterAdmin(user);
+    const users = await this.prisma.user.findMany({
+      orderBy: { createdAt: 'desc' },
+      select: {
+        id: true,
+        email: true,
+        name: true,
+        role: true,
+        isBlocked: true,
+        createdAt: true,
+      },
+    });
+    return users.map((u) => ({
+      id: u.id,
+      email: u.email,
+      name: u.name,
+      role: u.role.toLowerCase() as 'client' | 'trainer' | 'nutritionist' | 'admin',
+      isBlocked: u.isBlocked,
+      createdAt: u.createdAt.toISOString(),
+    }));
+  }
+
+  async toggleBlockUser(admin: AuthUser, targetUserId: string) {
+    this.assertMasterAdmin(admin);
+    if (admin.sub === targetUserId) {
+      throw new ForbiddenException('No puedes bloquear tu propio perfil maestro.');
+    }
+    const target = await this.prisma.user.findUnique({ where: { id: targetUserId } });
+    if (!target) {
+      throw new NotFoundException('Usuario no encontrado.');
+    }
+    await this.prisma.user.update({
+      where: { id: targetUserId },
+      data: { isBlocked: !target.isBlocked },
+    });
+    return this.listAllUsers(admin);
+  }
+
+  async deleteUser(admin: AuthUser, targetUserId: string) {
+    this.assertMasterAdmin(admin);
+    if (admin.sub === targetUserId) {
+      throw new ForbiddenException('No puedes eliminar tu propio perfil maestro.');
+    }
+    const target = await this.prisma.user.findUnique({ where: { id: targetUserId } });
+    if (!target) {
+      throw new NotFoundException('Usuario no encontrado.');
+    }
+    await this.prisma.$transaction(async (tx) => {
+      const clientAccompaniments = await tx.accompaniment.findMany({
+        where: { clientId: targetUserId },
+        select: { id: true },
+      });
+      const accIds = clientAccompaniments.map((a) => a.id);
+      if (accIds.length > 0) {
+        const plans = await tx.plan.findMany({
+          where: { accompanimentId: { in: accIds } },
+          select: { id: true },
+        });
+        const planIds = plans.map((p) => p.id);
+        if (planIds.length > 0) {
+          await tx.planChange.deleteMany({ where: { planId: { in: planIds } } });
+        }
+        await tx.plan.deleteMany({ where: { accompanimentId: { in: accIds } } });
+        await tx.checkIn.deleteMany({ where: { accompanimentId: { in: accIds } } });
+        await tx.accompaniment.deleteMany({ where: { id: { in: accIds } } });
+      }
+      await tx.planChange.deleteMany({ where: { proposedBy: targetUserId } });
+      await tx.checkIn.deleteMany({ where: { clientId: targetUserId } });
+      await tx.user.delete({ where: { id: targetUserId } });
+    });
+    return this.listAllUsers(admin);
+  }
 }

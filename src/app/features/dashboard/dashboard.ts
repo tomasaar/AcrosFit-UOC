@@ -97,7 +97,9 @@ export class DashboardComponent {
     Math.max(0, (this.state().weeklyTargetDays ?? 3) - this.workouts().length),
   );
 
-  protected readonly activeTab = signal<'workout' | 'nutrition' | 'audit'>('workout');
+  protected readonly activeTab = signal<'workout' | 'nutrition' | 'audit' | 'admin-users'>('workout');
+  protected readonly adminUsers = this.coordSvc.adminUsers;
+  protected readonly confirmDeleteId = signal<string | null>(null);
 
   // Check-in modal (Persona asesorada)
   protected readonly checkInModalOpen = signal(false);
@@ -201,5 +203,27 @@ export class DashboardComponent {
 
   toggleSession(sessionId: string): void {
     this.coordSvc.toggleSessionStatus(sessionId);
+  }
+
+  openAdminUsersTab(): void {
+    this.activeTab.set('admin-users');
+    this.coordSvc.loadAdminUsers();
+  }
+
+  toggleBlockAdminUser(userId: string): void {
+    this.coordSvc.toggleBlockUser(userId);
+  }
+
+  requestDeleteAdminUser(userId: string): void {
+    this.confirmDeleteId.set(userId);
+  }
+
+  cancelDeleteAdminUser(): void {
+    this.confirmDeleteId.set(null);
+  }
+
+  confirmDeleteAdminUser(userId: string): void {
+    this.confirmDeleteId.set(null);
+    this.coordSvc.deleteAdminUser(userId);
   }
 }

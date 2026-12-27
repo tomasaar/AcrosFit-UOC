@@ -81,6 +81,7 @@ describe('DashboardComponent (Multiprofile MVP Flow & RBAC)', () => {
     fixture.detectChanges();
 
     httpMock.expectOne(`${API_BASE}/mvp/state`).flush(structuredClone(MOCK_DB_STATE));
+    httpMock.expectOne(`${API_BASE}/mvp/admin/users`).flush([]);
     fixture.detectChanges();
     await fixture.whenStable();
 
