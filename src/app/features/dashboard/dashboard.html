@@ -165,8 +165,23 @@
   @if (activeRole() !== 'client') {
   <section class="pro-workspace-grid" aria-label="Espacio de trabajo profesional">
     <article class="mvp-action-card">
-      <span class="mvp-tag">CU-07 · Contexto actualizado de {{ clientDisplayName() }}</span>
-      <h2>Último Check-in semanal reportado</h2>
+      <span class="mvp-tag">CU-03 / CU-07 · Perfil y Contexto de {{ clientDisplayName() }}</span>
+      <h2>Solicitud inicial y último Check-in</h2>
+      @if (state().clientOnboarding; as ob) {
+      <div class="ci-summary-pills" style="margin-bottom: 0.75rem;">
+        @if (ob.goal) { <span>Objetivo: <strong>{{ ob.goal }}</strong></span> }
+        <span>Disponibilidad: <strong>{{ ob.weeklyDays }} días/sem</strong></span>
+        @if (ob.timeSlot) { <span>Horario: <strong>{{ ob.timeSlot }}</strong></span> }
+        @if (ob.trainingPlace) { <span>Lugar: <strong>{{ ob.trainingPlace }}</strong></span> }
+        @if (ob.workContext) { <span>Jornada: <strong>{{ ob.workContext }}</strong></span> }
+        @if (ob.dietPreference) { <span>Alimentación: <strong>{{ ob.dietPreference }}</strong></span> }
+      </div>
+      @if (ob.sensitivities) {
+      <p class="ci-barriers"><strong>Sensibilidades / restricciones:</strong> {{ ob.sensitivities }}</p>
+      }
+      } @else {
+      <p class="ci-barriers">Aún no hay una persona asesorada asignada en tu equipo.</p>
+      }
       @if (latestCheckIn(); as ci) {
       <div class="ci-summary-pills">
         <span>Energía: <strong>{{ ci.energy }}/5</strong></span>
@@ -199,7 +214,17 @@
         {{ activeRole() === 'trainer' ? 'Proponer ajuste de actividad física' : 'Proponer ajuste nutricional coordinado'
         }}
       </h2>
-      @if (activeRole() === 'trainer' && state().clientName && unassignedDays() > 0) {
+      @if (activeRole() === 'trainer' && state().clientName && workouts().length === 0) {
+      <div class="revision-alert-box" style="margin-bottom: 0.75rem;">
+        <strong>Plan inicial pendiente:</strong> {{ clientFirstName() }} aún no tiene sesiones asignadas. Propón su primera rutina según su objetivo y disponibilidad ({{ state().weeklyTargetDays }} días/sem).
+      </div>
+      }
+      @if (activeRole() === 'nutritionist' && state().clientName && nutritionPlans().length === 0) {
+      <div class="revision-alert-box" style="margin-bottom: 0.75rem;">
+        <strong>Pauta nutricional pendiente:</strong> {{ clientFirstName() }} aún no tiene comidas asignadas. Propón su primera pauta según su preferencia alimentaria y sensibilidades.
+      </div>
+      }
+      @if (activeRole() === 'trainer' && state().clientName && workouts().length > 0 && unassignedDays() > 0) {
       <div class="revision-alert-box" style="margin-bottom: 0.75rem;">
         <strong>Disponibilidad ampliada:</strong> {{ clientFirstName() }} tiene <strong>{{ state().weeklyTargetDays }}
           días/semana</strong> configurados
@@ -350,6 +375,15 @@
           <lucide-icon [name]="session.status === 'completed' ? 'circle-check' : 'check'" [size]="18" />
           <span>{{ session.status === 'completed' ? 'Completada' : 'Marcar hecha' }}</span>
         </button>
+      </article>
+      } @empty {
+      <article class="session-card">
+        <div class="session-details">
+          <h3 class="session-title">Aún no hay sesiones asignadas</h3>
+          <p class="session-notes">
+            <span>Cuando el entrenador proponga la rutina según los objetivos de incorporación y sea aprobada por consenso, aparecerá aquí.</span>
+          </p>
+        </div>
       </article>
       }
     </div>

@@ -62,10 +62,22 @@ export interface AdminUser {
   createdAt: string;
 }
 
+export interface ClientOnboardingSummary {
+  goal: string | null;
+  weeklyDays: number;
+  timeSlot: string | null;
+  workContext: string | null;
+  trainingPlace: string | null;
+  dietPreference: string | null;
+  sensitivities: string;
+  onboardingCompleted: boolean;
+}
+
 export interface MvpState {
-  clientName?: string;
-  trainerName?: string;
-  nutritionistName?: string;
+  clientName?: string | null;
+  trainerName?: string | null;
+  nutritionistName?: string | null;
+  clientOnboarding?: ClientOnboardingSummary | null;
   teamStatus: 'proposed' | 'active';
   planStatus: 'active' | 'pending_approval';
   weeklyTargetDays: number;

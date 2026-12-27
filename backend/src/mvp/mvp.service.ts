@@ -83,69 +83,14 @@ export class MvpService {
     });
 
     if (!plan) {
-      const defaultSessions = [
-        {
-          id: 'w1',
-          day: 'Lunes',
-          title: 'Fuerza Funcional: Tren Superior + Core',
-          duration: '45 min',
-          type: 'Fuerza',
-          status: 'pending',
-          notes: 'Sesión inicial adaptada al nivel declarado en incorporación.',
-        },
-        {
-          id: 'w2',
-          day: 'Miércoles',
-          title: 'Carrera Progresiva + Movilidad',
-          duration: '35 min',
-          type: 'Cardio',
-          status: 'planned',
-          notes: 'Intensidad moderada (RPE 6/10).',
-        },
-        {
-          id: 'w3',
-          day: 'Viernes',
-          title: 'Fuerza: Tren Inferior + Estabilidad',
-          duration: '50 min',
-          type: 'Fuerza',
-          status: 'planned',
-          notes: 'Enfoque técnico sin llegar al fallo muscular.',
-        },
-      ];
-      const defaultNutrition = [
-        {
-          id: 'n1',
-          meal: 'Desayuno energético',
-          timeWindow: '07:30 – 08:30',
-          description: 'Tostada integral con aguacate, 2 huevos revueltos y fruta de temporada.',
-          macronutrients: '420 kcal · 22g P · 44g HC · 18g G',
-          advice: 'Priorizar hidratación previa antes de la jornada laboral.',
-        },
-        {
-          id: 'n2',
-          meal: 'Comida principal (días de entreno)',
-          timeWindow: '14:00 – 15:00',
-          description: 'Salmón o tofu a la plancha con quinoa, brócoli y aceite de oliva virgen extra.',
-          macronutrients: '580 kcal · 36g P · 52g HC · 22g G',
-          advice: 'Recarga de carbohidratos complejos sincronizada con la sesión.',
-        },
-        {
-          id: 'n3',
-          meal: 'Cena ligera recuperadora',
-          timeWindow: '20:30 – 21:30',
-          description: 'Crema de calabacín con yogur proteico natural y puñado de nueces.',
-          macronutrients: '360 kcal · 24g P · 26g HC · 16g G',
-          advice: 'Fácil digestión para favorecer el descanso nocturno.',
-        },
-      ];
       plan = await this.prisma.plan.create({
         data: {
           accompanimentId: acc.id,
           version: 1,
-          activityComponent: JSON.stringify(defaultSessions),
-          nutritionComponent: JSON.stringify(defaultNutrition),
-          rationale: 'Plan inicial coordinado entre entrenador y nutricionista.',
-          status: PlanStatus.ACTIVE,
+          activityComponent: JSON.stringify([]),
+          nutritionComponent: JSON.stringify([]),
+          rationale: 'Plan inicial pendiente de diseño por el equipo profesional asignado.',
+          status: PlanStatus.DRAFT,
         },
       });
     }
@@ -160,6 +105,7 @@ export class MvpService {
         clientName: null,
         trainerName: null,
         nutritionistName: null,
+        clientOnboarding: null,
         teamStatus: 'active' as const,
         planStatus: 'active' as const,
         weeklyTargetDays: 3,
@@ -251,6 +197,16 @@ export class MvpService {
       clientName: acc.client.name,
       trainerName: acc.trainer?.name ?? null,
       nutritionistName: acc.nutritionist?.name ?? null,
+      clientOnboarding: {
+        goal: prefs.goal ?? null,
+        weeklyDays: weeklyTargetDays,
+        timeSlot: prefs.timeSlot ?? null,
+        workContext: prefs.workContext ?? null,
+        trainingPlace: prefs.trainingPlace ?? null,
+        dietPreference: prefs.dietPreference ?? null,
+        sensitivities: prefs.sensitivities ?? '',
+        onboardingCompleted: clientProfile?.onboardingCompleted ?? false,
+      },
       teamStatus: acc.status === AccompanimentStatus.ACTIVE ? 'active' : 'proposed',
       planStatus: proposals.some(p => p.status === 'pending') ? 'pending_approval' : 'active',
       weeklyTargetDays,
