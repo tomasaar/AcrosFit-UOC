@@ -100,7 +100,11 @@ export class DashboardComponent {
   );
 
   protected readonly activeTab = signal<'workout' | 'nutrition' | 'audit' | 'admin-users'>(
-    this.authSvc.user()?.role === 'admin' ? 'admin-users' : 'workout',
+    this.authSvc.user()?.role === 'admin'
+      ? 'admin-users'
+      : this.authSvc.user()?.role === 'nutritionist'
+        ? 'nutrition'
+        : 'workout',
   );
   protected readonly adminUsers = this.coordSvc.adminUsers;
   protected readonly confirmDeleteId = signal<string | null>(null);

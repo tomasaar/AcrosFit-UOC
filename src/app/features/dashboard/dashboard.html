@@ -385,12 +385,14 @@
           </div>
         </div>
 
+        @if (activeRole() !== 'nutritionist') {
         <button type="button" class="btn-toggle-session" [class.checked]="session.status === 'completed'"
           (click)="toggleSession(session.id)"
           [title]="session.status === 'completed' ? 'Marcar como pendiente' : 'Marcar como completada'">
           <lucide-icon [name]="session.status === 'completed' ? 'circle-check' : 'check'" [size]="18" />
           <span>{{ session.status === 'completed' ? 'Completada' : 'Marcar hecha' }}</span>
         </button>
+        }
       </article>
       } @empty {
       <article class="session-card">
