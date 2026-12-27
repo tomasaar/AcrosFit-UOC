@@ -1,4 +1,5 @@
-import { Injectable, computed, signal } from '@angular/core';
+import { Injectable, computed, effect, inject, signal } from '@angular/core';
+import { AuthService } from './auth';
 
 export type MvpRole = 'client' | 'trainer' | 'nutritionist';
 
@@ -173,9 +174,29 @@ const INITIAL_STATE: MvpState = {
   ],
 };
 
+const DEMO_SHARED_IDS = new Set([
+  'usr-master-01',
+  'demo-client-01',
+  'demo-trainer-01',
+  'demo-nutri-01',
+]);
+
 @Injectable({ providedIn: 'root' })
 export class CoordinationService {
-  private readonly _state = signal<MvpState>(this.load());
+  private readonly authSvc = inject(AuthService);
+  private currentKey = `${STORAGE_KEY}-demo`;
+  private readonly _state = signal<MvpState>(structuredClone(INITIAL_STATE));
+
+  constructor() {
+    effect(() => {
+      const u = this.authSvc.user();
+      const nextKey = !u || DEMO_SHARED_IDS.has(u.id)
+        ? `${STORAGE_KEY}-demo`
+        : `${STORAGE_KEY}-user-${u.id}`;
+      this.currentKey = nextKey;
+      this._state.set(this.loadForKey(nextKey, u?.name));
+    });
+  }
 
   readonly state = this._state.asReadonly();
   readonly pendingProposals = computed(() =>
@@ -358,7 +379,7 @@ export class CoordinationService {
   }
 
   resetDemo(): void {
-    localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(this.currentKey);
     this._state.set(structuredClone(INITIAL_STATE));
   }
 
@@ -366,18 +387,35 @@ export class CoordinationService {
     const next = updater(this._state());
     this._state.set(next);
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      localStorage.setItem(this.currentKey, JSON.stringify(next));
     } catch {
       // Ignore storage quota errors
     }
   }
 
-  private load(): MvpState {
+  private loadForKey(key: string, userName?: string): MvpState {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
+      const raw = localStorage.getItem(key);
       if (raw) return JSON.parse(raw) as MvpState;
     } catch {
-      // Fallback to initial state
+      // Fallback
+    }
+    if (key.includes('-user-') && userName) {
+      const fresh = structuredClone(INITIAL_STATE);
+      fresh.sessions = fresh.sessions.map(s => ({ ...s, status: 'planned' as const }));
+      fresh.proposals = [];
+      fresh.checkIns = [];
+      fresh.auditLog = [
+        {
+          id: `a-init-${Date.now()}`,
+          author: userName,
+          authorRole: 'client',
+          action: 'Creó su espacio personal de acompañamiento en Acros Fit',
+          date: 'Ahora mismo',
+          reason: 'Alta de nuevo perfil independiente.',
+        },
+      ];
+      return fresh;
     }
     return structuredClone(INITIAL_STATE);
   }

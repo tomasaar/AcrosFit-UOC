@@ -16,6 +16,6 @@ export class RegisterDto {
   name!: string;
 
   @IsOptional()
-  @IsIn(['client'])
-  role?: 'client';
+  @IsIn(['client', 'trainer', 'nutritionist'])
+  role?: 'client' | 'trainer' | 'nutritionist';
 }

@@ -424,3 +424,37 @@
     border-color: var(--brand-primary);
   }
 }
+
+/* ── Selector de rol en registro ─────────────────────────────── */
+.reg-role-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .5rem;
+
+  @media (max-width: 520px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.reg-role-btn {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: .3rem;
+  padding: .65rem .4rem;
+  border-radius: 10px;
+  border: 1.5px solid var(--border-default);
+  background: var(--surface-1);
+  color: var(--text-secondary);
+  font-size: .78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all .15s ease;
+
+  &.active {
+    border-color: var(--brand-primary);
+    background: color-mix(in srgb, var(--brand-primary) 14%, transparent);
+    color: var(--text-primary);
+  }
+}

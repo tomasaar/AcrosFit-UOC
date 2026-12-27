@@ -8,6 +8,7 @@ async function bootstrap() {
 
   const defaultOrigins = [
     'http://localhost:4200',
+    'http://127.0.0.1:4200',
     'http://localhost:4201',
     'https://acros-fit-web.vercel.app',
     'https://acrosfit.vercel.app',

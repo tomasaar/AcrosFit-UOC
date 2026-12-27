@@ -42,9 +42,9 @@ describe('DashboardComponent (Multiprofile MVP Flow & RBAC)', () => {
   });
 
   it('should allow master admin to switch across client, trainer and nutritionist roles', async () => {
-    const payload = btoa(JSON.stringify({ sub: 'm1', email: 'tacosta@uoc.edu', role: 'admin', name: 'Tomás Acosta' }));
+    const payload = btoa(JSON.stringify({ sub: 'usr-master-01', email: 'tacosta@uoc.edu', role: 'admin', name: 'Tomás Acosta' }));
     localStorage.setItem('acros-fit-token', `h.${payload}.s`);
-    localStorage.setItem('acros-fit-user', JSON.stringify({ id: 'm1', email: 'tacosta@uoc.edu', role: 'admin', name: 'Tomás Acosta' }));
+    localStorage.setItem('acros-fit-user', JSON.stringify({ id: 'usr-master-01', email: 'tacosta@uoc.edu', role: 'admin', name: 'Tomás Acosta' }));
     // Re-create AuthService / TestBed with admin session
     TestBed.resetTestingModule();
     await TestBed.configureTestingModule({

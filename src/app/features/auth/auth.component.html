@@ -260,6 +260,37 @@
               }
             </div>
 
+            <!-- Selección de perfil -->
+            <div class="form-group">
+              <span class="form-label">¿Cómo participarás en Acros Fit?</span>
+              <div class="reg-role-grid" role="radiogroup" aria-label="Selección de perfil de registro">
+                <button
+                  type="button"
+                  class="reg-role-btn"
+                  [class.active]="registerForm.get('role')?.value === 'client'"
+                  (click)="setRegisterRole('client')">
+                  <lucide-icon name="user-round" [size]="16" />
+                  <span>Persona asesorada</span>
+                </button>
+                <button
+                  type="button"
+                  class="reg-role-btn"
+                  [class.active]="registerForm.get('role')?.value === 'trainer'"
+                  (click)="setRegisterRole('trainer')">
+                  <lucide-icon name="dumbbell" [size]="16" />
+                  <span>Entrenador/a</span>
+                </button>
+                <button
+                  type="button"
+                  class="reg-role-btn"
+                  [class.active]="registerForm.get('role')?.value === 'nutritionist'"
+                  (click)="setRegisterRole('nutritionist')">
+                  <lucide-icon name="apple" [size]="16" />
+                  <span>Nutricionista</span>
+                </button>
+              </div>
+            </div>
+
             <!-- Aviso de datos -->
             <p class="auth-data-notice">
               <lucide-icon name="info" [size]="14" />

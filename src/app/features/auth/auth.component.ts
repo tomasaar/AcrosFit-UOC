@@ -62,9 +62,14 @@ export class AuthComponent implements OnInit {
     name:     ['', [Validators.required, Validators.minLength(2)]],
     email:    ['', [Validators.required, Validators.email]],
     password: ['', [Validators.required, Validators.minLength(12)]],
+    role:     ['client', [Validators.required]],
   });
 
   // ── Acciones ──────────────────────────────────────────────────────────────────
+
+  setRegisterRole(role: 'client' | 'trainer' | 'nutritionist'): void {
+    this.registerForm.patchValue({ role });
+  }
 
   loginDemo(role: 'client' | 'trainer' | 'nutritionist'): void {
     this.errorMessage.set(null);
@@ -75,7 +80,7 @@ export class AuthComponent implements OnInit {
     this.activeTab.set(tab);
     this.errorMessage.set(null);
     this.loginForm.reset();
-    this.registerForm.reset();
+    this.registerForm.reset({ role: 'client' });
   }
 
   togglePassword(): void {

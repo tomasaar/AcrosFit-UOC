@@ -76,22 +76,24 @@ export class AuthService {
   }
 
   register(req: RegisterRequest): Observable<AuthTokens> {
+    const selectedRole = req.role ?? 'client';
+    const nextRoute = selectedRole === 'client' ? '/onboarding' : '/dashboard';
     if (this.isRemoteWithoutCustomApi()) {
       const res = this.tryLocalRegister(req);
       if ('status' in res) return throwError(() => res);
-      this.handleTokens(res, '/onboarding');
+      this.handleTokens(res, nextRoute);
       return of(res);
     }
 
     return this.http
       .post<AuthTokens>(`${API_BASE}/auth/register`, req)
       .pipe(
-        tap(tokens => this.handleTokens(tokens, '/onboarding')),
+        tap(tokens => this.handleTokens(tokens, nextRoute)),
         catchError(err => {
           if (err?.status === 0) {
             const res = this.tryLocalRegister(req);
             if ('status' in res) return throwError(() => res);
-            this.handleTokens(res, '/onboarding');
+            this.handleTokens(res, nextRoute);
             return of(res);
           }
           return throwError(() => err);
@@ -222,7 +224,7 @@ export class AuthService {
     const newUser = {
       id: `usr-${Date.now()}`,
       name: req.name.trim(),
-      role: 'client' as const,
+      role: (req.role ?? 'client') as User['role'],
       pass: req.password,
     };
     const reg = this.getRegisteredAccounts();

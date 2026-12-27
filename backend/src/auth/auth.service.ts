@@ -35,6 +35,13 @@ export class AuthService {
 
     const passwordHash = await bcrypt.hash(dto.password, 12);
 
+    const roleMap = {
+      client: UserRole.CLIENT,
+      trainer: UserRole.TRAINER,
+      nutritionist: UserRole.NUTRITIONIST,
+    } as const;
+    const assignedRole = dto.role ? roleMap[dto.role] : UserRole.CLIENT;
+
     try {
       const user = await this.prisma.$transaction(async (transaction) => {
         return transaction.user.create({
@@ -42,8 +49,10 @@ export class AuthService {
             email,
             name: dto.name.trim(),
             passwordHash,
-            role: UserRole.CLIENT,
-            clientProfile: { create: {} },
+            role: assignedRole,
+            ...(assignedRole === UserRole.CLIENT
+              ? { clientProfile: { create: {} } }
+              : { professionalProfile: { create: { active: true } } }),
           },
           select: userSelect,
         });
