@@ -2,35 +2,26 @@
 
   <!-- Selector de Perfil Activo (Solo visible para Usuario Maestro / Admin) -->
   @if (isMasterAdmin()) {
-    <div class="role-switcher-bar" role="region" aria-label="Selector de perspectiva de perfil">
-      <span class="switcher-label">Supervisión Maestro (cambiar perspectiva):</span>
-      <div class="switcher-pills">
-        <button
-          type="button"
-          class="switcher-pill"
-          [class.active]="activeRole() === 'client'"
-          (click)="switchRole('client')">
-          <lucide-icon name="user-round" [size]="15" />
-          <span>Persona asesorada ({{ clientFirstName() }})</span>
-        </button>
-        <button
-          type="button"
-          class="switcher-pill"
-          [class.active]="activeRole() === 'trainer'"
-          (click)="switchRole('trainer')">
-          <lucide-icon name="dumbbell" [size]="15" />
-          <span>Entrenador ({{ trainerDisplayName().split(' ')[0] }})</span>
-        </button>
-        <button
-          type="button"
-          class="switcher-pill"
-          [class.active]="activeRole() === 'nutritionist'"
-          (click)="switchRole('nutritionist')">
-          <lucide-icon name="apple" [size]="15" />
-          <span>Nutricionista ({{ nutritionistDisplayName().split(' ')[0] }})</span>
-        </button>
-      </div>
+  <div class="role-switcher-bar" role="region" aria-label="Selector de perspectiva de perfil">
+    <span class="switcher-label">Supervisión Maestro (cambiar perspectiva):</span>
+    <div class="switcher-pills">
+      <button type="button" class="switcher-pill" [class.active]="activeRole() === 'client'"
+        (click)="switchRole('client')">
+        <lucide-icon name="user-round" [size]="15" />
+        <span>Persona asesorada ({{ clientFirstName() }})</span>
+      </button>
+      <button type="button" class="switcher-pill" [class.active]="activeRole() === 'trainer'"
+        (click)="switchRole('trainer')">
+        <lucide-icon name="dumbbell" [size]="15" />
+        <span>Entrenador ({{ trainerDisplayName().split(' ')[0] }})</span>
+      </button>
+      <button type="button" class="switcher-pill" [class.active]="activeRole() === 'nutritionist'"
+        (click)="switchRole('nutritionist')">
+        <lucide-icon name="apple" [size]="15" />
+        <span>Nutricionista ({{ nutritionistDisplayName().split(' ')[0] }})</span>
+      </button>
     </div>
+  </div>
   }
 
   <!-- Header de Bienvenida & Resumen -->
@@ -45,9 +36,10 @@
         <h1 class="dash-title">Hola, {{ currentUser().name }}</h1>
         <p class="dash-subtitle">
           @if (activeRole() === 'client') {
-            Semana 4 de 12 · <strong>{{ state().planStatus === 'pending_approval' ? 'Propuesta pendiente de tu consenso' : 'Plan Coordinado Activo' }}</strong>
+          Semana 4 de 12 · <strong>{{ state().planStatus === 'pending_approval' ? 'Propuesta pendiente de tu consenso' :
+            'Plan Coordinado Activo' }}</strong>
           } @else {
-            Acompañamiento activo de <strong>{{ clientDisplayName() }}</strong> · Semana 4 de 12
+          Acompañamiento activo de <strong>{{ clientDisplayName() }}</strong> · Semana 4 de 12
           }
         </p>
       </div>
@@ -55,15 +47,15 @@
 
     <div class="dash-actions">
       @if (activeRole() === 'client') {
-        <button type="button" class="btn-checkin" (click)="openCheckIn()">
-          <lucide-icon name="activity" [size]="18" />
-          <span>Hacer Check-in Semanal</span>
-        </button>
+      <button type="button" class="btn-checkin" (click)="openCheckIn()">
+        <lucide-icon name="activity" [size]="18" />
+        <span>Hacer Check-in Semanal</span>
+      </button>
       } @else {
-        <button type="button" class="btn-checkin" (click)="activeTab.set('audit')">
-          <lucide-icon name="layers" [size]="18" />
-          <span>Ver Trazabilidad ({{ auditLogs().length }})</span>
-        </button>
+      <button type="button" class="btn-checkin" (click)="activeTab.set('audit')">
+        <lucide-icon name="layers" [size]="18" />
+        <span>Ver Trazabilidad ({{ auditLogs().length }})</span>
+      </button>
       }
     </div>
   </header>
@@ -87,9 +79,11 @@
       </div>
       <div class="metric-content">
         <span class="metric-label">Sesiones de Actividad</span>
-        <strong class="metric-value">{{ completedCount() }} / {{ state().weeklyTargetDays ?? workouts().length }}</strong>
+        <strong class="metric-value">{{ completedCount() }} / {{ state().weeklyTargetDays ?? workouts().length
+          }}</strong>
         <span class="metric-hint">
-          {{ unassignedDays() > 0 ? unassignedDays() + ' día(s) disponible(s) por asignar' : 'Plan semanal coordinado' }}
+          {{ unassignedDays() > 0 ? unassignedDays() + ' día(s) disponible(s) por asignar' : 'Plan semanal coordinado'
+          }}
         </span>
       </div>
     </article>
@@ -101,7 +95,8 @@
       <div class="metric-content">
         <span class="metric-label">Propuestas Pendientes</span>
         <strong class="metric-value">{{ pendingProposals().length }}</strong>
-        <span class="metric-hint">{{ pendingProposals().length === 0 ? 'Todo acordado' : 'Requiere revisión por consenso' }}</span>
+        <span class="metric-hint">{{ pendingProposals().length === 0 ? 'Todo acordado' : 'Requiere revisión por
+          consenso' }}</span>
       </div>
     </article>
 
@@ -119,123 +114,117 @@
 
   <!-- BLOQUE INTERACTIVO DE CLIENTE: Propuesta de equipo (CU-04) y Consenso del Plan (CU-06/08) -->
   @if (activeRole() === 'client') {
-    @if (state().teamStatus === 'proposed') {
-      <section class="mvp-action-card" aria-label="Decisión de asignación de equipo">
-        <div class="mvp-card-head">
-          <div>
-            <span class="mvp-tag">CU-04 · Propuesta explicable de equipo (94% compatibilidad)</span>
-            <h2>Tu equipo recomendado: {{ trainerDisplayName() }} y {{ nutritionistDisplayName() }}</h2>
-            <p>Seleccionados según tu objetivo de fuerza + carrera progresiva y disponibilidad híbrida.</p>
-          </div>
-          <button type="button" class="btn-primary-action" (click)="confirmTeamAssignment()">
+  @if (state().teamStatus === 'proposed') {
+  <section class="mvp-action-card" aria-label="Decisión de asignación de equipo">
+    <div class="mvp-card-head">
+      <div>
+        <span class="mvp-tag">CU-04 · Propuesta explicable de equipo (94% compatibilidad)</span>
+        <h2>Tu equipo recomendado: {{ trainerDisplayName() }} y {{ nutritionistDisplayName() }}</h2>
+        <p>Seleccionados según tu objetivo de fuerza + carrera progresiva y disponibilidad híbrida.</p>
+      </div>
+      <button type="button" class="btn-primary-action" (click)="confirmTeamAssignment()">
+        <lucide-icon name="check" [size]="16" />
+        <span>Confirmar equipo asignado</span>
+      </button>
+    </div>
+  </section>
+  }
+
+  @if (pendingProposals().length > 0) {
+  <section class="mvp-action-card consensus-card" aria-label="Propuestas pendientes de aprobación">
+    <span class="mvp-tag">CU-06 / CU-08 · Aprobación por consenso</span>
+    <h2>Ajustes propuestos por tu equipo pendientes de tu decisión</h2>
+    @for (prop of pendingProposals(); track prop.id) {
+    <div class="proposal-item">
+      <div class="proposal-info">
+        <strong>{{ prop.domain }} · {{ prop.author }} ({{ prop.createdAt }})</strong>
+        <p class="proposal-summary">{{ prop.targetSummary }}</p>
+        <p class="proposal-reason"><em>Motivo:</em> {{ prop.reason }}</p>
+      </div>
+      <div class="proposal-controls">
+        <input type="text" class="proposal-comment-input" placeholder="Comentario opcional para tu equipo..."
+          [(ngModel)]="proposalComment" />
+        <div class="proposal-btns">
+          <button type="button" class="btn-primary-action" (click)="approveProposal(prop.id)">
             <lucide-icon name="check" [size]="16" />
-            <span>Confirmar equipo asignado</span>
+            <span>Aprobar ajuste</span>
+          </button>
+          <button type="button" class="btn-secondary-action" (click)="rejectProposal(prop.id)">
+            <lucide-icon name="x" [size]="16" />
+            <span>Solicitar revisión</span>
           </button>
         </div>
-      </section>
+      </div>
+    </div>
     }
-
-    @if (pendingProposals().length > 0) {
-      <section class="mvp-action-card consensus-card" aria-label="Propuestas pendientes de aprobación">
-        <span class="mvp-tag">CU-06 / CU-08 · Aprobación por consenso</span>
-        <h2>Ajustes propuestos por tu equipo pendientes de tu decisión</h2>
-        @for (prop of pendingProposals(); track prop.id) {
-          <div class="proposal-item">
-            <div class="proposal-info">
-              <strong>{{ prop.domain }} · {{ prop.author }} ({{ prop.createdAt }})</strong>
-              <p class="proposal-summary">{{ prop.targetSummary }}</p>
-              <p class="proposal-reason"><em>Motivo:</em> {{ prop.reason }}</p>
-            </div>
-            <div class="proposal-controls">
-              <input
-                type="text"
-                class="proposal-comment-input"
-                placeholder="Comentario opcional para tu equipo..."
-                [(ngModel)]="proposalComment" />
-              <div class="proposal-btns">
-                <button type="button" class="btn-primary-action" (click)="approveProposal(prop.id)">
-                  <lucide-icon name="check" [size]="16" />
-                  <span>Aprobar ajuste</span>
-                </button>
-                <button type="button" class="btn-secondary-action" (click)="rejectProposal(prop.id)">
-                  <lucide-icon name="x" [size]="16" />
-                  <span>Solicitar revisión</span>
-                </button>
-              </div>
-            </div>
-          </div>
-        }
-      </section>
-    }
+  </section>
+  }
   }
 
   <!-- BLOQUE INTERACTIVO PROFESIONAL: Contexto del cliente + Editor de Ajuste (Entrenador / Nutricionista) -->
   @if (activeRole() !== 'client') {
-    <section class="pro-workspace-grid" aria-label="Espacio de trabajo profesional">
-      <article class="mvp-action-card">
-        <span class="mvp-tag">CU-07 · Contexto actualizado de {{ clientDisplayName() }}</span>
-        <h2>Último Check-in semanal reportado</h2>
-        @if (latestCheckIn(); as ci) {
-          <div class="ci-summary-pills">
-            <span>Energía: <strong>{{ ci.energy }}/5</strong></span>
-            <span>Descanso: <strong>{{ ci.sleep }}/5</strong></span>
-            <span>Estrés: <strong>{{ ci.stress === 'low' ? 'Bajo' : (ci.stress === 'medium' ? 'Moderado' : 'Elevado') }}</strong></span>
-            <span>Actualizado: <strong>{{ ci.date }}</strong></span>
-          </div>
-          <p class="ci-barriers"><strong>Barreras declaradas:</strong> {{ ci.barriers || 'Ninguna barrera reportada.' }}</p>
+  <section class="pro-workspace-grid" aria-label="Espacio de trabajo profesional">
+    <article class="mvp-action-card">
+      <span class="mvp-tag">CU-07 · Contexto actualizado de {{ clientDisplayName() }}</span>
+      <h2>Último Check-in semanal reportado</h2>
+      @if (latestCheckIn(); as ci) {
+      <div class="ci-summary-pills">
+        <span>Energía: <strong>{{ ci.energy }}/5</strong></span>
+        <span>Descanso: <strong>{{ ci.sleep }}/5</strong></span>
+        <span>Estrés: <strong>{{ ci.stress === 'low' ? 'Bajo' : (ci.stress === 'medium' ? 'Moderado' : 'Elevado')
+            }}</strong></span>
+        <span>Actualizado: <strong>{{ ci.date }}</strong></span>
+      </div>
+      <p class="ci-barriers"><strong>Barreras declaradas:</strong> {{ ci.barriers || 'Ninguna barrera reportada.' }}</p>
+      }
+      @if (rejectedForRole().length > 0) {
+      <div class="revision-alert-box">
+        <strong>Solicitudes de revisión de {{ clientFirstName() }} ({{ rejectedForRole().length }}):</strong>
+        @for (rev of rejectedForRole(); track rev.id) {
+        <p class="revision-alert-item">
+          <em>"{{ rev.targetSummary }}"</em> — Comentario: <strong>{{ rev.clientComment || 'Sin comentario adicional.'
+            }}</strong>
+        </p>
         }
-        @if (rejectedForRole().length > 0) {
-          <div class="revision-alert-box">
-            <strong>Solicitudes de revisión de {{ clientFirstName() }} ({{ rejectedForRole().length }}):</strong>
-            @for (rev of rejectedForRole(); track rev.id) {
-              <p class="revision-alert-item">
-                <em>"{{ rev.targetSummary }}"</em> — Comentario: <strong>{{ rev.clientComment || 'Sin comentario adicional.' }}</strong>
-              </p>
-            }
-          </div>
-        }
-      </article>
+      </div>
+      }
+    </article>
 
-      <article class="mvp-action-card">
-        <span class="mvp-tag">
-          {{ activeRole() === 'trainer' ? 'CU-05 / CU-08 · Propuesta de Entrenamiento' : 'CU-05 / CU-08 · Propuesta Nutricional' }}
-        </span>
-        <h2>
-          {{ activeRole() === 'trainer' ? 'Proponer ajuste de actividad física' : 'Proponer ajuste nutricional coordinado' }}
-        </h2>
-        @if (activeRole() === 'trainer' && unassignedDays() > 0) {
-          <div class="revision-alert-box" style="margin-bottom: 0.75rem;">
-            <strong>Disponibilidad ampliada:</strong> {{ clientFirstName() }} tiene <strong>{{ state().weeklyTargetDays }} días/semana</strong> configurados
-            ({{ unassignedDays() }} {{ unassignedDays() === 1 ? 'día adicional disponible' : 'días adicionales disponibles' }} para asignar nueva sesión).
-          </div>
-        }
-        <form class="pro-proposal-form" (ngSubmit)="submitProfessionalProposal()">
-          <input
-            type="text"
-            class="proposal-comment-input"
-            [placeholder]="activeRole() === 'trainer' ? 'Ej.: Reducir sesión de viernes a 30 min técnica' : 'Ej.: Añadir cena rápida de recuperación los jueves'"
-            [(ngModel)]="proposalTarget"
-            name="proposalTarget"
-            required />
-          <input
-            type="text"
-            class="proposal-comment-input"
-            placeholder="Motivo técnico / adaptación al check-in..."
-            [(ngModel)]="proposalReason"
-            name="proposalReason"
-            required />
-          <div class="proposal-btns">
-            <button type="submit" class="btn-primary-action">
-              <lucide-icon name="refresh-cw" [size]="16" />
-              <span>Enviar propuesta a {{ clientFirstName() }}</span>
-            </button>
-            @if (proposalSentBanner()) {
-              <span class="sent-ok">Propuesta enviada al flujo de consenso</span>
-            }
-          </div>
-        </form>
-      </article>
-    </section>
+    <article class="mvp-action-card">
+      <span class="mvp-tag">
+        {{ activeRole() === 'trainer' ? 'CU-05 / CU-08 · Propuesta de Entrenamiento' : 'CU-05 / CU-08 · Propuesta
+        Nutricional' }}
+      </span>
+      <h2>
+        {{ activeRole() === 'trainer' ? 'Proponer ajuste de actividad física' : 'Proponer ajuste nutricional coordinado'
+        }}
+      </h2>
+      @if (activeRole() === 'trainer' && state().clientName && unassignedDays() > 0) {
+      <div class="revision-alert-box" style="margin-bottom: 0.75rem;">
+        <strong>Disponibilidad ampliada:</strong> {{ clientFirstName() }} tiene <strong>{{ state().weeklyTargetDays }}
+          días/semana</strong> configurados
+        ({{ unassignedDays() }} {{ unassignedDays() === 1 ? 'día adicional disponible' : 'días adicionales disponibles'
+        }} para asignar nueva sesión).
+      </div>
+      }
+      <form class="pro-proposal-form" (ngSubmit)="submitProfessionalProposal()">
+        <input type="text" class="proposal-comment-input"
+          [placeholder]="activeRole() === 'trainer' ? 'Ej.: Reducir sesión de viernes a 30 min técnica' : 'Ej.: Añadir cena rápida de recuperación los jueves'"
+          [(ngModel)]="proposalTarget" name="proposalTarget" required />
+        <input type="text" class="proposal-comment-input" placeholder="Motivo técnico / adaptación al check-in..."
+          [(ngModel)]="proposalReason" name="proposalReason" required />
+        <div class="proposal-btns">
+          <button type="submit" class="btn-primary-action">
+            <lucide-icon name="refresh-cw" [size]="16" />
+            <span>Enviar propuesta a {{ clientFirstName() }}</span>
+          </button>
+          @if (proposalSentBanner()) {
+          <span class="sent-ok">Propuesta enviada al flujo de consenso</span>
+          }
+        </div>
+      </form>
+    </article>
+  </section>
   }
 
   <!-- Tarjeta de Coordinación Tripartita: Tu Equipo -->
@@ -294,514 +283,450 @@
 
   <!-- Pestañas de Navegación del Plan -->
   <nav class="plan-tabs" aria-label="Secciones del plan coordinado">
-    <button
-      type="button"
-      class="tab-btn"
-      [class.active]="activeTab() === 'workout'"
-      (click)="activeTab.set('workout')">
+    <button type="button" class="tab-btn" [class.active]="activeTab() === 'workout'" (click)="activeTab.set('workout')">
       <lucide-icon name="dumbbell" [size]="18" />
       <span>Actividad Física</span>
     </button>
-    <button
-      type="button"
-      class="tab-btn"
-      [class.active]="activeTab() === 'nutrition'"
+    <button type="button" class="tab-btn" [class.active]="activeTab() === 'nutrition'"
       (click)="activeTab.set('nutrition')">
       <lucide-icon name="apple" [size]="18" />
       <span>Plan Nutricional</span>
     </button>
-    <button
-      type="button"
-      class="tab-btn"
-      [class.active]="activeTab() === 'audit'"
-      (click)="activeTab.set('audit')">
+    <button type="button" class="tab-btn" [class.active]="activeTab() === 'audit'" (click)="activeTab.set('audit')">
       <lucide-icon name="layers" [size]="18" />
       <span>Trazabilidad y Decisiones</span>
     </button>
     @if (isMasterAdmin()) {
-      <button
-        type="button"
-        class="tab-btn"
-        [class.active]="activeTab() === 'admin-users'"
-        (click)="openAdminUsersTab()">
-        <lucide-icon name="shield-check" [size]="18" />
-        <span>Gestión de Perfiles ({{ adminUsers().length }})</span>
-      </button>
+    <button type="button" class="tab-btn" [class.active]="activeTab() === 'admin-users'" (click)="openAdminUsersTab()">
+      <lucide-icon name="shield-check" [size]="18" />
+      <span>Gestión de Perfiles ({{ adminUsers().length }})</span>
+    </button>
     }
   </nav>
 
   <!-- CONTENIDO: Tab 1 - Actividad Física -->
   @if (activeTab() === 'workout') {
-    <section class="tab-panel" aria-label="Plan de actividad física">
-      <div class="panel-intro">
-        <div>
-          <h2 class="panel-title">Sesiones Acordadas de la Semana</h2>
-          <p class="panel-desc">Diseñadas por {{ trainerDisplayName() }} y adaptadas a tu contexto laboral actual.</p>
-        </div>
-        <div class="panel-legend">
-          <span class="legend-item"><span class="legend-dot completed"></span> Completado</span>
-          <span class="legend-item"><span class="legend-dot pending"></span> Pendiente</span>
-          <span class="legend-item"><span class="legend-dot planned"></span> Planificado</span>
-        </div>
+  <section class="tab-panel" aria-label="Plan de actividad física">
+    <div class="panel-intro">
+      <div>
+        <h2 class="panel-title">Sesiones Acordadas de la Semana</h2>
+        <p class="panel-desc">Diseñadas por {{ trainerDisplayName() }} y adaptadas a tu contexto laboral actual.</p>
       </div>
+      <div class="panel-legend">
+        <span class="legend-item"><span class="legend-dot completed"></span> Completado</span>
+        <span class="legend-item"><span class="legend-dot pending"></span> Pendiente</span>
+        <span class="legend-item"><span class="legend-dot planned"></span> Planificado</span>
+      </div>
+    </div>
 
-      <div class="sessions-list">
-        @for (session of workouts(); track session.id) {
-          <article class="session-card" [class.done]="session.status === 'completed'">
-            <div class="session-main">
-              <div class="session-day-col">
-                <span class="session-day">{{ session.day }}</span>
-                <span class="session-type">{{ session.type }}</span>
-              </div>
-              <div class="session-details">
-                <div class="session-heading">
-                  <h3 class="session-title">{{ session.title }}</h3>
-                  <span class="session-duration">
-                    <lucide-icon name="clock" [size]="14" />
-                    {{ session.duration }}
-                  </span>
-                </div>
-                @if (session.notes) {
-                  <p class="session-notes">
-                    <lucide-icon name="info" [size]="14" />
-                    <span>{{ session.notes }}</span>
-                  </p>
-                }
-              </div>
+    <div class="sessions-list">
+      @for (session of workouts(); track session.id) {
+      <article class="session-card" [class.done]="session.status === 'completed'">
+        <div class="session-main">
+          <div class="session-day-col">
+            <span class="session-day">{{ session.day }}</span>
+            <span class="session-type">{{ session.type }}</span>
+          </div>
+          <div class="session-details">
+            <div class="session-heading">
+              <h3 class="session-title">{{ session.title }}</h3>
+              <span class="session-duration">
+                <lucide-icon name="clock" [size]="14" />
+                {{ session.duration }}
+              </span>
             </div>
+            @if (session.notes) {
+            <p class="session-notes">
+              <lucide-icon name="info" [size]="14" />
+              <span>{{ session.notes }}</span>
+            </p>
+            }
+          </div>
+        </div>
 
-            <button
-              type="button"
-              class="btn-toggle-session"
-              [class.checked]="session.status === 'completed'"
-              (click)="toggleSession(session.id)"
-              [title]="session.status === 'completed' ? 'Marcar como pendiente' : 'Marcar como completada'">
-              <lucide-icon [name]="session.status === 'completed' ? 'circle-check' : 'check'" [size]="18" />
-              <span>{{ session.status === 'completed' ? 'Completada' : 'Marcar hecha' }}</span>
-            </button>
-          </article>
-        }
-      </div>
-    </section>
+        <button type="button" class="btn-toggle-session" [class.checked]="session.status === 'completed'"
+          (click)="toggleSession(session.id)"
+          [title]="session.status === 'completed' ? 'Marcar como pendiente' : 'Marcar como completada'">
+          <lucide-icon [name]="session.status === 'completed' ? 'circle-check' : 'check'" [size]="18" />
+          <span>{{ session.status === 'completed' ? 'Completada' : 'Marcar hecha' }}</span>
+        </button>
+      </article>
+      }
+    </div>
+  </section>
   }
 
   <!-- CONTENIDO: Tab 4 - Gestión de Perfiles (Solo Perfil Maestro) -->
   @if (isMasterAdmin() && activeTab() === 'admin-users') {
-    <section class="tab-panel" aria-label="Gestión administrativa de perfiles">
-      <div class="panel-intro">
-        <div>
-          <h2 class="panel-title">Gestión de Perfiles Registrados (Perfil Maestro)</h2>
-          <p class="panel-desc">
-            Supervisa todas las cuentas registradas en Supabase y decide si bloquear, desbloquear o eliminar un perfil.
-          </p>
-        </div>
-        <button type="button" class="btn-toggle-session" (click)="openAdminUsersTab()">
-          <lucide-icon name="refresh-cw" [size]="16" />
-          <span>Actualizar lista</span>
-        </button>
+  <section class="tab-panel" aria-label="Gestión administrativa de perfiles">
+    <div class="panel-intro">
+      <div>
+        <h2 class="panel-title">Gestión de Perfiles Registrados (Perfil Maestro)</h2>
+        <p class="panel-desc">
+          Supervisa todas las cuentas registradas en Supabase y decide si bloquear, desbloquear o eliminar un perfil.
+        </p>
       </div>
+      <button type="button" class="btn-toggle-session" (click)="openAdminUsersTab()">
+        <lucide-icon name="refresh-cw" [size]="16" />
+        <span>Actualizar lista</span>
+      </button>
+    </div>
 
-      <div class="sessions-list">
-        @for (u of adminUsers(); track u.id) {
-          <article class="session-card" [class.done]="!u.isBlocked">
-            <div class="session-main">
-              <div class="session-day-col">
-                <span class="session-day">{{ u.role === 'admin' ? 'Maestro' : (u.role === 'trainer' ? 'Entrenador' : (u.role === 'nutritionist' ? 'Nutricionista' : 'Cliente')) }}</span>
-                <span class="session-type">{{ u.isBlocked ? 'Bloqueado' : 'Activo' }}</span>
-              </div>
-              <div class="session-details">
-                <div class="session-heading">
-                  <h3 class="session-title">{{ u.name }}</h3>
-                  <span class="session-duration">{{ u.email }}</span>
-                </div>
-                <p class="session-notes">
-                  <lucide-icon name="clock" [size]="14" />
-                  <span>Alta: {{ u.createdAt | date:'short' }}</span>
-                </p>
-              </div>
+    <div class="sessions-list">
+      @for (u of adminUsers(); track u.id) {
+      <article class="session-card" [class.done]="!u.isBlocked">
+        <div class="session-main">
+          <div class="session-day-col">
+            <span class="session-day">{{ u.role === 'admin' ? 'Maestro' : (u.role === 'trainer' ? 'Entrenador' : (u.role
+              === 'nutritionist' ? 'Nutricionista' : 'Cliente')) }}</span>
+            <span class="session-type">{{ u.isBlocked ? 'Bloqueado' : 'Activo' }}</span>
+          </div>
+          <div class="session-details">
+            <div class="session-heading">
+              <h3 class="session-title">{{ u.name }}</h3>
+              <span class="session-duration">{{ u.email }}</span>
             </div>
+            <p class="session-notes">
+              <lucide-icon name="clock" [size]="14" />
+              <span>Alta: {{ u.createdAt | date:'short' }}</span>
+            </p>
+          </div>
+        </div>
 
-            @if (u.role !== 'admin') {
-              <div style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
-                <button
-                  type="button"
-                  class="btn-toggle-session"
-                  [class.checked]="u.isBlocked"
-                  (click)="toggleBlockAdminUser(u.id)">
-                  <span>{{ u.isBlocked ? 'Desbloquear' : 'Bloquear' }}</span>
-                </button>
-                @if (confirmDeleteId() === u.id) {
-                  <button
-                    type="button"
-                    class="btn-toggle-session"
-                    style="background:#dc2626;color:#fff;border-color:#dc2626;"
-                    (click)="confirmDeleteAdminUser(u.id)">
-                    <span>Confirmar eliminación</span>
-                  </button>
-                  <button type="button" class="btn-toggle-session" (click)="cancelDeleteAdminUser()">
-                    <span>Cancelar</span>
-                  </button>
-                } @else {
-                  <button
-                    type="button"
-                    class="btn-toggle-session"
-                    style="color:#dc2626;border-color:#fca5a5;"
-                    (click)="requestDeleteAdminUser(u.id)">
-                    <span>Eliminar</span>
-                  </button>
-                }
-              </div>
-            } @else {
-              <span class="pro-pill trainer-pill">Cuenta Maestro</span>
-            }
-          </article>
+        @if (u.role !== 'admin') {
+        <div style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
+          <button type="button" class="btn-toggle-session" [class.checked]="u.isBlocked"
+            (click)="toggleBlockAdminUser(u.id)">
+            <span>{{ u.isBlocked ? 'Desbloquear' : 'Bloquear' }}</span>
+          </button>
+          @if (confirmDeleteId() === u.id) {
+          <button type="button" class="btn-toggle-session" style="background:#dc2626;color:#fff;border-color:#dc2626;"
+            (click)="confirmDeleteAdminUser(u.id)">
+            <span>Confirmar eliminación</span>
+          </button>
+          <button type="button" class="btn-toggle-session" (click)="cancelDeleteAdminUser()">
+            <span>Cancelar</span>
+          </button>
+          } @else {
+          <button type="button" class="btn-toggle-session" style="color:#dc2626;border-color:#fca5a5;"
+            (click)="requestDeleteAdminUser(u.id)">
+            <span>Eliminar</span>
+          </button>
+          }
+        </div>
+        } @else {
+        <span class="pro-pill trainer-pill">Cuenta Maestro</span>
         }
-      </div>
-    </section>
+      </article>
+      }
+    </div>
+  </section>
   }
 
   <!-- CONTENIDO: Tab 2 - Plan Nutricional -->
   @if (activeTab() === 'nutrition') {
-    <section class="tab-panel" aria-label="Plan nutricional coordinado">
-      <div class="panel-intro">
-        <div>
-          <h2 class="panel-title">Pautas Nutricionales y Sincronización</h2>
-          <p class="panel-desc">Pautadas por {{ nutritionistDisplayName() }}, sincronizadas con los horarios y demandas del entrenamiento.</p>
-        </div>
-        <div class="hydration-badge">
-          <lucide-icon name="activity" [size]="16" />
-          <span>Meta de hidratación: <strong>2.2 Litros/día</strong></span>
-        </div>
+  <section class="tab-panel" aria-label="Plan nutricional coordinado">
+    <div class="panel-intro">
+      <div>
+        <h2 class="panel-title">Pautas Nutricionales y Sincronización</h2>
+        <p class="panel-desc">Pautadas por {{ nutritionistDisplayName() }}, sincronizadas con los horarios y demandas
+          del entrenamiento.</p>
       </div>
+      <div class="hydration-badge">
+        <lucide-icon name="activity" [size]="16" />
+        <span>Meta de hidratación: <strong>2.2 Litros/día</strong></span>
+      </div>
+    </div>
 
-      <div class="nutrition-grid">
-        @for (item of nutritionPlans(); track item.id) {
-          <article class="meal-card">
-            <div class="meal-header">
-              <span class="meal-tag">{{ item.meal }}</span>
-              <span class="meal-window">
-                <lucide-icon name="clock" [size]="13" />
-                {{ item.timeWindow }}
-              </span>
-            </div>
-            <p class="meal-desc">{{ item.description }}</p>
-            <div class="meal-macros">
-              <span>{{ item.macronutrients }}</span>
-            </div>
-            <div class="meal-advice">
-              <lucide-icon name="sparkles" [size]="14" class="advice-icon" />
-              <p><strong>Criterio profesional:</strong> {{ item.advice }}</p>
-            </div>
-          </article>
-        }
-      </div>
-    </section>
+    <div class="nutrition-grid">
+      @for (item of nutritionPlans(); track item.id) {
+      <article class="meal-card">
+        <div class="meal-header">
+          <span class="meal-tag">{{ item.meal }}</span>
+          <span class="meal-window">
+            <lucide-icon name="clock" [size]="13" />
+            {{ item.timeWindow }}
+          </span>
+        </div>
+        <p class="meal-desc">{{ item.description }}</p>
+        <div class="meal-macros">
+          <span>{{ item.macronutrients }}</span>
+        </div>
+        <div class="meal-advice">
+          <lucide-icon name="sparkles" [size]="14" class="advice-icon" />
+          <p><strong>Criterio profesional:</strong> {{ item.advice }}</p>
+        </div>
+      </article>
+      }
+    </div>
+  </section>
   }
 
   <!-- CONTENIDO: Tab 4 - Gestión de Perfiles (Solo Perfil Maestro) -->
   @if (isMasterAdmin() && activeTab() === 'admin-users') {
-    <section class="tab-panel" aria-label="Gestión administrativa de perfiles">
-      <div class="panel-intro">
-        <div>
-          <h2 class="panel-title">Gestión de Perfiles Registrados (Perfil Maestro)</h2>
-          <p class="panel-desc">
-            Supervisa todas las cuentas registradas en Supabase y decide si bloquear, desbloquear o eliminar un perfil.
-          </p>
-        </div>
-        <button type="button" class="btn-toggle-session" (click)="openAdminUsersTab()">
-          <lucide-icon name="refresh-cw" [size]="16" />
-          <span>Actualizar lista</span>
-        </button>
+  <section class="tab-panel" aria-label="Gestión administrativa de perfiles">
+    <div class="panel-intro">
+      <div>
+        <h2 class="panel-title">Gestión de Perfiles Registrados (Perfil Maestro)</h2>
+        <p class="panel-desc">
+          Supervisa todas las cuentas registradas en Supabase y decide si bloquear, desbloquear o eliminar un perfil.
+        </p>
       </div>
+      <button type="button" class="btn-toggle-session" (click)="openAdminUsersTab()">
+        <lucide-icon name="refresh-cw" [size]="16" />
+        <span>Actualizar lista</span>
+      </button>
+    </div>
 
-      <div class="sessions-list">
-        @for (u of adminUsers(); track u.id) {
-          <article class="session-card" [class.done]="!u.isBlocked">
-            <div class="session-main">
-              <div class="session-day-col">
-                <span class="session-day">{{ u.role === 'admin' ? 'Maestro' : (u.role === 'trainer' ? 'Entrenador' : (u.role === 'nutritionist' ? 'Nutricionista' : 'Cliente')) }}</span>
-                <span class="session-type">{{ u.isBlocked ? 'Bloqueado' : 'Activo' }}</span>
-              </div>
-              <div class="session-details">
-                <div class="session-heading">
-                  <h3 class="session-title">{{ u.name }}</h3>
-                  <span class="session-duration">{{ u.email }}</span>
-                </div>
-                <p class="session-notes">
-                  <lucide-icon name="clock" [size]="14" />
-                  <span>Alta: {{ u.createdAt | date:'short' }}</span>
-                </p>
-              </div>
+    <div class="sessions-list">
+      @for (u of adminUsers(); track u.id) {
+      <article class="session-card" [class.done]="!u.isBlocked">
+        <div class="session-main">
+          <div class="session-day-col">
+            <span class="session-day">{{ u.role === 'admin' ? 'Maestro' : (u.role === 'trainer' ? 'Entrenador' : (u.role
+              === 'nutritionist' ? 'Nutricionista' : 'Cliente')) }}</span>
+            <span class="session-type">{{ u.isBlocked ? 'Bloqueado' : 'Activo' }}</span>
+          </div>
+          <div class="session-details">
+            <div class="session-heading">
+              <h3 class="session-title">{{ u.name }}</h3>
+              <span class="session-duration">{{ u.email }}</span>
             </div>
+            <p class="session-notes">
+              <lucide-icon name="clock" [size]="14" />
+              <span>Alta: {{ u.createdAt | date:'short' }}</span>
+            </p>
+          </div>
+        </div>
 
-            @if (u.role !== 'admin') {
-              <div style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
-                <button
-                  type="button"
-                  class="btn-toggle-session"
-                  [class.checked]="u.isBlocked"
-                  (click)="toggleBlockAdminUser(u.id)">
-                  <span>{{ u.isBlocked ? 'Desbloquear' : 'Bloquear' }}</span>
-                </button>
-                @if (confirmDeleteId() === u.id) {
-                  <button
-                    type="button"
-                    class="btn-toggle-session"
-                    style="background:#dc2626;color:#fff;border-color:#dc2626;"
-                    (click)="confirmDeleteAdminUser(u.id)">
-                    <span>Confirmar eliminación</span>
-                  </button>
-                  <button type="button" class="btn-toggle-session" (click)="cancelDeleteAdminUser()">
-                    <span>Cancelar</span>
-                  </button>
-                } @else {
-                  <button
-                    type="button"
-                    class="btn-toggle-session"
-                    style="color:#dc2626;border-color:#fca5a5;"
-                    (click)="requestDeleteAdminUser(u.id)">
-                    <span>Eliminar</span>
-                  </button>
-                }
-              </div>
-            } @else {
-              <span class="pro-pill trainer-pill">Cuenta Maestro</span>
-            }
-          </article>
+        @if (u.role !== 'admin') {
+        <div style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
+          <button type="button" class="btn-toggle-session" [class.checked]="u.isBlocked"
+            (click)="toggleBlockAdminUser(u.id)">
+            <span>{{ u.isBlocked ? 'Desbloquear' : 'Bloquear' }}</span>
+          </button>
+          @if (confirmDeleteId() === u.id) {
+          <button type="button" class="btn-toggle-session" style="background:#dc2626;color:#fff;border-color:#dc2626;"
+            (click)="confirmDeleteAdminUser(u.id)">
+            <span>Confirmar eliminación</span>
+          </button>
+          <button type="button" class="btn-toggle-session" (click)="cancelDeleteAdminUser()">
+            <span>Cancelar</span>
+          </button>
+          } @else {
+          <button type="button" class="btn-toggle-session" style="color:#dc2626;border-color:#fca5a5;"
+            (click)="requestDeleteAdminUser(u.id)">
+            <span>Eliminar</span>
+          </button>
+          }
+        </div>
+        } @else {
+        <span class="pro-pill trainer-pill">Cuenta Maestro</span>
         }
-      </div>
-    </section>
+      </article>
+      }
+    </div>
+  </section>
   }
 
   <!-- CONTENIDO: Tab 3 - Trazabilidad y Decisiones -->
   @if (activeTab() === 'audit') {
-    <section class="tab-panel" aria-label="Historial de decisiones y trazabilidad">
-      <div class="panel-intro">
-        <div>
-          <h2 class="panel-title">Historial de Decisiones y Auditoría Contextual</h2>
-          <p class="panel-desc">
-            Cada cambio en tu rutina o plan nutricional queda registrado con autoría, motivo y fecha.
-          </p>
-        </div>
+  <section class="tab-panel" aria-label="Historial de decisiones y trazabilidad">
+    <div class="panel-intro">
+      <div>
+        <h2 class="panel-title">Historial de Decisiones y Auditoría Contextual</h2>
+        <p class="panel-desc">
+          Cada cambio en tu rutina o plan nutricional queda registrado con autoría, motivo y fecha.
+        </p>
       </div>
+    </div>
 
-      <div class="audit-timeline">
-        @for (log of auditLogs(); track log.id) {
-          <article class="audit-card">
-            <div class="audit-avatar-col">
-              <div class="audit-badge-icon" [ngClass]="log.authorRole">
-                <lucide-icon [name]="log.authorRole === 'trainer' ? 'dumbbell' : (log.authorRole === 'nutritionist' ? 'apple' : 'user-round')" [size]="16" />
-              </div>
-            </div>
-            <div class="audit-body">
-              <div class="audit-meta">
-                <strong class="audit-author">{{ log.author }}</strong>
-                <span class="audit-role-tag" [ngClass]="log.authorRole">
-                  {{ log.authorRole === 'trainer' ? 'Entrenador' : (log.authorRole === 'nutritionist' ? 'Nutricionista' : 'Persona Asesorada') }}
-                </span>
-                <time class="audit-date">{{ log.date }}</time>
-              </div>
-              <p class="audit-action">{{ log.action }}</p>
-              @if (log.reason) {
-                <div class="audit-reason-box">
-                  <strong>Motivo registrado:</strong> {{ log.reason }}
-                </div>
-              }
-            </div>
-          </article>
-        }
-      </div>
-    </section>
+    <div class="audit-timeline">
+      @for (log of auditLogs(); track log.id) {
+      <article class="audit-card">
+        <div class="audit-avatar-col">
+          <div class="audit-badge-icon" [ngClass]="log.authorRole">
+            <lucide-icon
+              [name]="log.authorRole === 'trainer' ? 'dumbbell' : (log.authorRole === 'nutritionist' ? 'apple' : 'user-round')"
+              [size]="16" />
+          </div>
+        </div>
+        <div class="audit-body">
+          <div class="audit-meta">
+            <strong class="audit-author">{{ log.author }}</strong>
+            <span class="audit-role-tag" [ngClass]="log.authorRole">
+              {{ log.authorRole === 'trainer' ? 'Entrenador' : (log.authorRole === 'nutritionist' ? 'Nutricionista' :
+              'Persona Asesorada') }}
+            </span>
+            <time class="audit-date">{{ log.date }}</time>
+          </div>
+          <p class="audit-action">{{ log.action }}</p>
+          @if (log.reason) {
+          <div class="audit-reason-box">
+            <strong>Motivo registrado:</strong> {{ log.reason }}
+          </div>
+          }
+        </div>
+      </article>
+      }
+    </div>
+  </section>
   }
 
   <!-- CONTENIDO: Tab 4 - Gestión de Perfiles (Solo Perfil Maestro) -->
   @if (isMasterAdmin() && activeTab() === 'admin-users') {
-    <section class="tab-panel" aria-label="Gestión administrativa de perfiles">
-      <div class="panel-intro">
-        <div>
-          <h2 class="panel-title">Gestión de Perfiles Registrados (Perfil Maestro)</h2>
-          <p class="panel-desc">
-            Supervisa todas las cuentas registradas en Supabase y decide si bloquear, desbloquear o eliminar un perfil.
-          </p>
-        </div>
-        <button type="button" class="btn-toggle-session" (click)="openAdminUsersTab()">
-          <lucide-icon name="refresh-cw" [size]="16" />
-          <span>Actualizar lista</span>
-        </button>
+  <section class="tab-panel" aria-label="Gestión administrativa de perfiles">
+    <div class="panel-intro">
+      <div>
+        <h2 class="panel-title">Gestión de Perfiles Registrados (Perfil Maestro)</h2>
+        <p class="panel-desc">
+          Supervisa todas las cuentas registradas en Supabase y decide si bloquear, desbloquear o eliminar un perfil.
+        </p>
       </div>
+      <button type="button" class="btn-toggle-session" (click)="openAdminUsersTab()">
+        <lucide-icon name="refresh-cw" [size]="16" />
+        <span>Actualizar lista</span>
+      </button>
+    </div>
 
-      <div class="sessions-list">
-        @for (u of adminUsers(); track u.id) {
-          <article class="session-card" [class.done]="!u.isBlocked">
-            <div class="session-main">
-              <div class="session-day-col">
-                <span class="session-day">{{ u.role === 'admin' ? 'Maestro' : (u.role === 'trainer' ? 'Entrenador' : (u.role === 'nutritionist' ? 'Nutricionista' : 'Cliente')) }}</span>
-                <span class="session-type">{{ u.isBlocked ? 'Bloqueado' : 'Activo' }}</span>
-              </div>
-              <div class="session-details">
-                <div class="session-heading">
-                  <h3 class="session-title">{{ u.name }}</h3>
-                  <span class="session-duration">{{ u.email }}</span>
-                </div>
-                <p class="session-notes">
-                  <lucide-icon name="clock" [size]="14" />
-                  <span>Alta: {{ u.createdAt | date:'short' }}</span>
-                </p>
-              </div>
+    <div class="sessions-list">
+      @for (u of adminUsers(); track u.id) {
+      <article class="session-card" [class.done]="!u.isBlocked">
+        <div class="session-main">
+          <div class="session-day-col">
+            <span class="session-day">{{ u.role === 'admin' ? 'Maestro' : (u.role === 'trainer' ? 'Entrenador' : (u.role
+              === 'nutritionist' ? 'Nutricionista' : 'Cliente')) }}</span>
+            <span class="session-type">{{ u.isBlocked ? 'Bloqueado' : 'Activo' }}</span>
+          </div>
+          <div class="session-details">
+            <div class="session-heading">
+              <h3 class="session-title">{{ u.name }}</h3>
+              <span class="session-duration">{{ u.email }}</span>
             </div>
+            <p class="session-notes">
+              <lucide-icon name="clock" [size]="14" />
+              <span>Alta: {{ u.createdAt | date:'short' }}</span>
+            </p>
+          </div>
+        </div>
 
-            @if (u.role !== 'admin') {
-              <div style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
-                <button
-                  type="button"
-                  class="btn-toggle-session"
-                  [class.checked]="u.isBlocked"
-                  (click)="toggleBlockAdminUser(u.id)">
-                  <span>{{ u.isBlocked ? 'Desbloquear' : 'Bloquear' }}</span>
-                </button>
-                @if (confirmDeleteId() === u.id) {
-                  <button
-                    type="button"
-                    class="btn-toggle-session"
-                    style="background:#dc2626;color:#fff;border-color:#dc2626;"
-                    (click)="confirmDeleteAdminUser(u.id)">
-                    <span>Confirmar eliminación</span>
-                  </button>
-                  <button type="button" class="btn-toggle-session" (click)="cancelDeleteAdminUser()">
-                    <span>Cancelar</span>
-                  </button>
-                } @else {
-                  <button
-                    type="button"
-                    class="btn-toggle-session"
-                    style="color:#dc2626;border-color:#fca5a5;"
-                    (click)="requestDeleteAdminUser(u.id)">
-                    <span>Eliminar</span>
-                  </button>
-                }
-              </div>
-            } @else {
-              <span class="pro-pill trainer-pill">Cuenta Maestro</span>
-            }
-          </article>
+        @if (u.role !== 'admin') {
+        <div style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
+          <button type="button" class="btn-toggle-session" [class.checked]="u.isBlocked"
+            (click)="toggleBlockAdminUser(u.id)">
+            <span>{{ u.isBlocked ? 'Desbloquear' : 'Bloquear' }}</span>
+          </button>
+          @if (confirmDeleteId() === u.id) {
+          <button type="button" class="btn-toggle-session" style="background:#dc2626;color:#fff;border-color:#dc2626;"
+            (click)="confirmDeleteAdminUser(u.id)">
+            <span>Confirmar eliminación</span>
+          </button>
+          <button type="button" class="btn-toggle-session" (click)="cancelDeleteAdminUser()">
+            <span>Cancelar</span>
+          </button>
+          } @else {
+          <button type="button" class="btn-toggle-session" style="color:#dc2626;border-color:#fca5a5;"
+            (click)="requestDeleteAdminUser(u.id)">
+            <span>Eliminar</span>
+          </button>
+          }
+        </div>
+        } @else {
+        <span class="pro-pill trainer-pill">Cuenta Maestro</span>
         }
-      </div>
-    </section>
+      </article>
+      }
+    </div>
+  </section>
   }
 
   <!-- MODAL DE CHECK-IN CONTEXTUAL -->
   @if (checkInModalOpen()) {
-    <div class="modal-backdrop" (click)="closeCheckIn()" role="dialog" aria-modal="true" aria-labelledby="checkin-title">
-      <div class="modal-window" (click)="$event.stopPropagation()">
-        <header class="modal-header">
-          <div>
-            <span class="modal-badge">Revisión Contextual Semanal</span>
-            <h2 id="checkin-title" class="modal-title">¿Cómo te has sentido esta semana?</h2>
-          </div>
-          <button type="button" class="modal-close-btn" (click)="closeCheckIn()" aria-label="Cerrar modal">
-            <lucide-icon name="x" [size]="20" />
-          </button>
-        </header>
+  <div class="modal-backdrop" (click)="closeCheckIn()" role="dialog" aria-modal="true" aria-labelledby="checkin-title">
+    <div class="modal-window" (click)="$event.stopPropagation()">
+      <header class="modal-header">
+        <div>
+          <span class="modal-badge">Revisión Contextual Semanal</span>
+          <h2 id="checkin-title" class="modal-title">¿Cómo te has sentido esta semana?</h2>
+        </div>
+        <button type="button" class="modal-close-btn" (click)="closeCheckIn()" aria-label="Cerrar modal">
+          <lucide-icon name="x" [size]="20" />
+        </button>
+      </header>
 
-        @if (checkInSubmitted()) {
-          <div class="modal-success-state">
-            <lucide-icon name="circle-check" [size]="48" class="success-icon" />
-            <h3>¡Check-in registrado con éxito!</h3>
-            <p>{{ trainerDisplayName() }} y {{ nutritionistDisplayName() }} ya tienen acceso a tus sensaciones para la próxima sincronización semanal.</p>
-          </div>
-        } @else {
-          <form class="checkin-form" (ngSubmit)="submitCheckIn()">
-            <div class="form-group">
-              <label for="energy-slider" class="form-label">
-                Nivel de Energía General: <strong>{{ newCheckIn().energy }} / 5</strong>
-              </label>
-              <input
-                id="energy-slider"
-                type="range"
-                min="1"
-                max="5"
-                step="1"
-                class="form-range"
-                [(ngModel)]="newCheckIn().energy"
-                name="energy" />
-              <div class="range-labels">
-                <span>1 - Agotada</span>
-                <span>3 - Normal</span>
-                <span>5 - Enérgica</span>
-              </div>
-            </div>
-
-            <div class="form-group">
-              <label for="sleep-slider" class="form-label">
-                Calidad del Descanso y Sueño: <strong>{{ newCheckIn().sleep }} / 5</strong>
-              </label>
-              <input
-                id="sleep-slider"
-                type="range"
-                min="1"
-                max="5"
-                step="1"
-                class="form-range"
-                [(ngModel)]="newCheckIn().sleep"
-                name="sleep" />
-              <div class="range-labels">
-                <span>1 - Insuficiente</span>
-                <span>3 - Regular</span>
-                <span>5 - Reparador</span>
-              </div>
-            </div>
-
-            <div class="form-group">
-              <label class="form-label">Nivel de Estrés / Carga Externa</label>
-              <div class="stress-options">
-                <button
-                  type="button"
-                  class="stress-opt-btn"
-                  [class.active]="newCheckIn().stress === 'low'"
-                  (click)="newCheckIn().stress = 'low'">
-                  Bajo
-                </button>
-                <button
-                  type="button"
-                  class="stress-opt-btn"
-                  [class.active]="newCheckIn().stress === 'medium'"
-                  (click)="newCheckIn().stress = 'medium'">
-                  Moderado
-                </button>
-                <button
-                  type="button"
-                  class="stress-opt-btn"
-                  [class.active]="newCheckIn().stress === 'high'"
-                  (click)="newCheckIn().stress = 'high'">
-                  Elevado
-                </button>
-              </div>
-            </div>
-
-            <div class="form-group">
-              <label for="barriers-input" class="form-label">
-                Dificultades, barreras o cambios en tu rutina (Opcional)
-              </label>
-              <textarea
-                id="barriers-input"
-                class="form-textarea"
-                rows="3"
-                placeholder="Ejemplo: Esta semana viajo el jueves por trabajo y tendré menos tiempo para almorzar..."
-                [(ngModel)]="newCheckIn().barriers"
-                name="barriers"></textarea>
-            </div>
-
-            <div class="modal-actions">
-              <button type="button" class="btn-cancel" (click)="closeCheckIn()">Cancelar</button>
-              <button type="submit" class="btn-submit-checkin">
-                <lucide-icon name="activity" [size]="16" />
-                <span>Enviar al equipo</span>
-              </button>
-            </div>
-          </form>
-        }
+      @if (checkInSubmitted()) {
+      <div class="modal-success-state">
+        <lucide-icon name="circle-check" [size]="48" class="success-icon" />
+        <h3>¡Check-in registrado con éxito!</h3>
+        <p>{{ trainerDisplayName() }} y {{ nutritionistDisplayName() }} ya tienen acceso a tus sensaciones para la
+          próxima sincronización semanal.</p>
       </div>
+      } @else {
+      <form class="checkin-form" (ngSubmit)="submitCheckIn()">
+        <div class="form-group">
+          <label for="energy-slider" class="form-label">
+            Nivel de Energía General: <strong>{{ newCheckIn().energy }} / 5</strong>
+          </label>
+          <input id="energy-slider" type="range" min="1" max="5" step="1" class="form-range"
+            [(ngModel)]="newCheckIn().energy" name="energy" />
+          <div class="range-labels">
+            <span>1 - Agotada</span>
+            <span>3 - Normal</span>
+            <span>5 - Enérgica</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="sleep-slider" class="form-label">
+            Calidad del Descanso y Sueño: <strong>{{ newCheckIn().sleep }} / 5</strong>
+          </label>
+          <input id="sleep-slider" type="range" min="1" max="5" step="1" class="form-range"
+            [(ngModel)]="newCheckIn().sleep" name="sleep" />
+          <div class="range-labels">
+            <span>1 - Insuficiente</span>
+            <span>3 - Regular</span>
+            <span>5 - Reparador</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Nivel de Estrés / Carga Externa</label>
+          <div class="stress-options">
+            <button type="button" class="stress-opt-btn" [class.active]="newCheckIn().stress === 'low'"
+              (click)="newCheckIn().stress = 'low'">
+              Bajo
+            </button>
+            <button type="button" class="stress-opt-btn" [class.active]="newCheckIn().stress === 'medium'"
+              (click)="newCheckIn().stress = 'medium'">
+              Moderado
+            </button>
+            <button type="button" class="stress-opt-btn" [class.active]="newCheckIn().stress === 'high'"
+              (click)="newCheckIn().stress = 'high'">
+              Elevado
+            </button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="barriers-input" class="form-label">
+            Dificultades, barreras o cambios en tu rutina (Opcional)
+          </label>
+          <textarea id="barriers-input" class="form-textarea" rows="3"
+            placeholder="Ejemplo: Esta semana viajo el jueves por trabajo y tendré menos tiempo para almorzar..."
+            [(ngModel)]="newCheckIn().barriers" name="barriers"></textarea>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn-cancel" (click)="closeCheckIn()">Cancelar</button>
+          <button type="submit" class="btn-submit-checkin">
+            <lucide-icon name="activity" [size]="16" />
+            <span>Enviar al equipo</span>
+          </button>
+        </div>
+      </form>
+      }
     </div>
+  </div>
   }
 
 </div>

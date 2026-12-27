@@ -81,7 +81,9 @@ export class DashboardComponent {
   protected readonly nutritionistDisplayName = computed(
     () => this.state().nutritionistName || (this.authSvc.user()?.role === 'nutritionist' ? this.authSvc.user()?.name : undefined) || 'Sin nutricionista asignado',
   );
-  protected readonly clientFirstName = computed(() => this.clientDisplayName().split(' ')[0]);
+  protected readonly clientFirstName = computed(() =>
+    this.state().clientName ? this.state().clientName!.split(' ')[0] : 'la persona asesorada',
+  );
   protected readonly workouts = computed(() => this.state().sessions);
   protected readonly nutritionPlans = computed(() => this.state().nutrition);
   protected readonly auditLogs = computed(() => this.state().auditLog);
