@@ -40,34 +40,48 @@ export class DashboardComponent {
 
   readonly currentUser = computed(() => {
     const r = this.activeRole();
+    const user = this.authSvc.user();
+    const initials = (n: string) =>
+      n.trim().split(/\s+/).slice(0, 2).map(p => p[0]).join('').toUpperCase() || 'AF';
     if (r === 'trainer') {
+      const name = user?.role === 'trainer' && user?.name ? user.name : this.trainerDisplayName();
       return {
-        name: 'Marcos Vargas',
+        name,
         role: 'trainer' as MvpRole,
         roleLabel: 'Entrenador Personal',
-        avatarInitial: 'MV',
+        avatarInitial: initials(name),
       };
     }
     if (r === 'nutritionist') {
+      const name = user?.role === 'nutritionist' && user?.name ? user.name : this.nutritionistDisplayName();
       return {
-        name: 'Raquel Gómez',
+        name,
         role: 'nutritionist' as MvpRole,
         roleLabel: 'Dietista-Nutricionista',
-        avatarInitial: 'RG',
+        avatarInitial: initials(name),
       };
     }
-    const user = this.authSvc.user();
-    const name = user?.role === 'client' && user?.name ? user.name : 'Laura Martínez';
+    const name = user?.role === 'client' && user?.name ? user.name : this.clientDisplayName();
     return {
       name,
       role: 'client' as MvpRole,
       roleLabel: 'Persona Asesorada',
-      avatarInitial: name[0].toUpperCase(),
+      avatarInitial: initials(name),
     };
   });
 
   // Estado compartido desde CoordinationService
   protected readonly state = this.coordSvc.state;
+  protected readonly clientDisplayName = computed(
+    () => this.state().clientName || (this.authSvc.user()?.role === 'client' ? this.authSvc.user()?.name : undefined) || 'Persona asesorada',
+  );
+  protected readonly trainerDisplayName = computed(
+    () => this.state().trainerName || (this.authSvc.user()?.role === 'trainer' ? this.authSvc.user()?.name : undefined) || 'Entrenador asignado',
+  );
+  protected readonly nutritionistDisplayName = computed(
+    () => this.state().nutritionistName || (this.authSvc.user()?.role === 'nutritionist' ? this.authSvc.user()?.name : undefined) || 'Nutricionista asignado',
+  );
+  protected readonly clientFirstName = computed(() => this.clientDisplayName().split(' ')[0]);
   protected readonly workouts = computed(() => this.state().sessions);
   protected readonly nutritionPlans = computed(() => this.state().nutrition);
   protected readonly auditLogs = computed(() => this.state().auditLog);
@@ -103,23 +117,29 @@ export class DashboardComponent {
   protected readonly proposalReason = signal('');
   protected readonly proposalSentBanner = signal(false);
 
-  protected readonly team = signal({
-    trainer: {
-      name: 'Marcos Vargas',
-      role: 'Entrenador Personal Colegiado',
-      specialty: 'Fuerza adaptada y carrera progresiva',
-      avatar: 'MV',
-      lastCoordination: 'Hoy, 10:15',
-      activeStatus: 'Sincronizado',
-    },
-    nutritionist: {
-      name: 'Raquel Gómez',
-      role: 'Dietista-Nutricionista',
-      specialty: 'Nutrición deportiva y flexibilidad metabólica',
-      avatar: 'RG',
-      lastCoordination: 'Ayer, 18:30',
-      activeStatus: 'Sincronizada',
-    },
+  protected readonly team = computed(() => {
+    const initials = (n: string) =>
+      n.trim().split(/\s+/).slice(0, 2).map(p => p[0]).join('').toUpperCase() || 'AF';
+    const trainerName = this.trainerDisplayName();
+    const nutritionistName = this.nutritionistDisplayName();
+    return {
+      trainer: {
+        name: trainerName,
+        role: 'Entrenador Personal Colegiado',
+        specialty: 'Fuerza adaptada y carrera progresiva',
+        avatar: initials(trainerName),
+        lastCoordination: 'Hoy, 10:15',
+        activeStatus: 'Sincronizado',
+      },
+      nutritionist: {
+        name: nutritionistName,
+        role: 'Dietista-Nutricionista',
+        specialty: 'Nutrición deportiva y flexibilidad metabólica',
+        avatar: initials(nutritionistName),
+        lastCoordination: 'Ayer, 18:30',
+        activeStatus: 'Sincronizada',
+      },
+    };
   });
 
   switchRole(role: MvpRole): void {

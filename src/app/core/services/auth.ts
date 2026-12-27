@@ -28,7 +28,7 @@ function resolveApiBase(): string {
   return 'https://acrosfit-uoc-production.up.railway.app/api';
 }
 
-const API_BASE = resolveApiBase();
+export const API_BASE = resolveApiBase();
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {

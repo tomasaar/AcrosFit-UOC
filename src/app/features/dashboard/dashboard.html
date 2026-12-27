@@ -47,7 +47,7 @@
           @if (activeRole() === 'client') {
             Semana 4 de 12 · <strong>{{ state().planStatus === 'pending_approval' ? 'Propuesta pendiente de tu consenso' : 'Plan Coordinado Activo' }}</strong>
           } @else {
-            Acompañamiento activo de <strong>Laura Martínez</strong> · Semana 4 de 12
+            Acompañamiento activo de <strong>{{ clientDisplayName() }}</strong> · Semana 4 de 12
           }
         </p>
       </div>
@@ -124,7 +124,7 @@
         <div class="mvp-card-head">
           <div>
             <span class="mvp-tag">CU-04 · Propuesta explicable de equipo (94% compatibilidad)</span>
-            <h2>Tu equipo recomendado: Marcos Vargas y Raquel Gómez</h2>
+            <h2>Tu equipo recomendado: {{ trainerDisplayName() }} y {{ nutritionistDisplayName() }}</h2>
             <p>Seleccionados según tu objetivo de fuerza + carrera progresiva y disponibilidad híbrida.</p>
           </div>
           <button type="button" class="btn-primary-action" (click)="confirmTeamAssignment()">
@@ -173,7 +173,7 @@
   @if (activeRole() !== 'client') {
     <section class="pro-workspace-grid" aria-label="Espacio de trabajo profesional">
       <article class="mvp-action-card">
-        <span class="mvp-tag">CU-07 · Contexto actualizado de Laura Martínez</span>
+        <span class="mvp-tag">CU-07 · Contexto actualizado de {{ clientDisplayName() }}</span>
         <h2>Último Check-in semanal reportado</h2>
         @if (latestCheckIn(); as ci) {
           <div class="ci-summary-pills">
@@ -186,7 +186,7 @@
         }
         @if (rejectedForRole().length > 0) {
           <div class="revision-alert-box">
-            <strong>Solicitudes de revisión de Laura ({{ rejectedForRole().length }}):</strong>
+            <strong>Solicitudes de revisión de {{ clientFirstName() }} ({{ rejectedForRole().length }}):</strong>
             @for (rev of rejectedForRole(); track rev.id) {
               <p class="revision-alert-item">
                 <em>"{{ rev.targetSummary }}"</em> — Comentario: <strong>{{ rev.clientComment || 'Sin comentario adicional.' }}</strong>
@@ -205,7 +205,7 @@
         </h2>
         @if (activeRole() === 'trainer' && unassignedDays() > 0) {
           <div class="revision-alert-box" style="margin-bottom: 0.75rem;">
-            <strong>Disponibilidad ampliada:</strong> Laura tiene <strong>{{ state().weeklyTargetDays }} días/semana</strong> configurados
+            <strong>Disponibilidad ampliada:</strong> {{ clientFirstName() }} tiene <strong>{{ state().weeklyTargetDays }} días/semana</strong> configurados
             ({{ unassignedDays() }} {{ unassignedDays() === 1 ? 'día adicional disponible' : 'días adicionales disponibles' }} para asignar nueva sesión).
           </div>
         }
@@ -227,7 +227,7 @@
           <div class="proposal-btns">
             <button type="submit" class="btn-primary-action">
               <lucide-icon name="refresh-cw" [size]="16" />
-              <span>Enviar propuesta a Laura</span>
+              <span>Enviar propuesta a {{ clientFirstName() }}</span>
             </button>
             @if (proposalSentBanner()) {
               <span class="sent-ok">Propuesta enviada al flujo de consenso</span>
@@ -326,7 +326,7 @@
       <div class="panel-intro">
         <div>
           <h2 class="panel-title">Sesiones Acordadas de la Semana</h2>
-          <p class="panel-desc">Diseñadas por Marcos y adaptadas a tu contexto laboral actual.</p>
+          <p class="panel-desc">Diseñadas por {{ trainerDisplayName() }} y adaptadas a tu contexto laboral actual.</p>
         </div>
         <div class="panel-legend">
           <span class="legend-item"><span class="legend-dot completed"></span> Completado</span>
@@ -381,7 +381,7 @@
       <div class="panel-intro">
         <div>
           <h2 class="panel-title">Pautas Nutricionales y Sincronización</h2>
-          <p class="panel-desc">Pautadas por Raquel, sincronizadas con los horarios y demandas del entrenamiento.</p>
+          <p class="panel-desc">Pautadas por {{ nutritionistDisplayName() }}, sincronizadas con los horarios y demandas del entrenamiento.</p>
         </div>
         <div class="hydration-badge">
           <lucide-icon name="activity" [size]="16" />
@@ -472,7 +472,7 @@
           <div class="modal-success-state">
             <lucide-icon name="circle-check" [size]="48" class="success-icon" />
             <h3>¡Check-in registrado con éxito!</h3>
-            <p>Marcos y Raquel ya tienen acceso a tus sensaciones para la próxima sincronización semanal.</p>
+            <p>{{ trainerDisplayName() }} y {{ nutritionistDisplayName() }} ya tienen acceso a tus sensaciones para la próxima sincronización semanal.</p>
           </div>
         } @else {
           <form class="checkin-form" (ngSubmit)="submitCheckIn()">

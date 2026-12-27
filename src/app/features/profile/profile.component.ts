@@ -1,8 +1,9 @@
+import { HttpClient } from '@angular/common/http';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { LucideAngularModule } from 'lucide-angular';
-import { AuthService } from '../../core/services/auth';
+import { API_BASE, AuthService } from '../../core/services/auth';
 import { CoordinationService } from '../../core/services/coordination.service';
 
 export interface ProfileData {
@@ -23,6 +24,7 @@ export interface ProfileData {
   styleUrl: './profile.component.scss',
 })
 export class ProfileComponent implements OnInit {
+  private readonly http = inject(HttpClient);
   protected readonly authSvc = inject(AuthService);
   private readonly coordSvc = inject(CoordinationService);
 
@@ -50,25 +52,21 @@ export class ProfileComponent implements OnInit {
   protected readonly saveSuccess = signal(false);
   protected readonly rgpdMessage = signal<string | null>(null);
 
-  private get storageKey(): string {
-    return `acros-fit-profile-${this.user().id}`;
-  }
-
   ngOnInit(): void {
-    try {
-      const raw = localStorage.getItem(this.storageKey);
-      if (raw) {
-        const parsed = JSON.parse(raw) as Partial<ProfileData>;
-        this.profileForm = {
-          ...this.profileForm,
-          ...parsed,
-          weeklyDays: Number(parsed.weeklyDays ?? this.profileForm.weeklyDays),
-        };
-        return;
-      }
-    } catch { /* ignore */ }
     this.profileForm.name = this.user().name;
     this.profileForm.weeklyDays = this.coordSvc.state().weeklyTargetDays;
+    this.http.get<ProfileData>(`${API_BASE}/mvp/profile`).subscribe({
+      next: (p) => {
+        this.profileForm = {
+          ...this.profileForm,
+          ...p,
+          weeklyDays: Number(p.weeklyDays ?? this.profileForm.weeklyDays),
+        };
+      },
+      error: () => {
+        // Fallback already populated from active user session
+      },
+    });
   }
 
   saveProfile(): void {
@@ -76,14 +74,21 @@ export class ProfileComponent implements OnInit {
       ...this.profileForm,
       weeklyDays: Number(this.profileForm.weeklyDays),
     };
-    this.profileForm = data;
-    localStorage.setItem(this.storageKey, JSON.stringify(data));
-    this.coordSvc.setWeeklyTargetDays(data.weeklyDays);
-    if (data.name.trim()) {
-      this.authSvc.updateUserName(data.name);
-    }
-    this.saveSuccess.set(true);
-    setTimeout(() => this.saveSuccess.set(false), 3500);
+    this.http.put<ProfileData>(`${API_BASE}/mvp/profile`, data).subscribe({
+      next: (saved) => {
+        this.profileForm = {
+          ...this.profileForm,
+          ...saved,
+          weeklyDays: Number(saved.weeklyDays ?? data.weeklyDays),
+        };
+        if (this.profileForm.name.trim()) {
+          this.authSvc.updateUserName(this.profileForm.name);
+        }
+        this.coordSvc.loadState();
+        this.saveSuccess.set(true);
+        setTimeout(() => this.saveSuccess.set(false), 3500);
+      },
+    });
   }
 
   exportMyData(): void {
@@ -105,7 +110,6 @@ export class ProfileComponent implements OnInit {
   }
 
   requestErasure(): void {
-    localStorage.removeItem(this.storageKey);
     this.rgpdMessage.set('Solicitud de supresión registrada conforme al Art. 17 del RGPD.');
     setTimeout(() => this.rgpdMessage.set(null), 4000);
   }

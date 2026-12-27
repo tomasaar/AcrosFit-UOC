@@ -1,9 +1,10 @@
+import { HttpClient } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { LucideAngularModule } from 'lucide-angular';
-import { AuthService } from '../../core/services/auth';
+import { API_BASE, AuthService } from '../../core/services/auth';
 import { CoordinationService } from '../../core/services/coordination.service';
 
 export interface OnboardingData {
@@ -26,6 +27,7 @@ export interface OnboardingData {
   styleUrl: './onboarding.component.scss',
 })
 export class OnboardingComponent {
+  private readonly http = inject(HttpClient);
   private readonly router = inject(Router);
   private readonly coordSvc = inject(CoordinationService);
   protected readonly authSvc = inject(AuthService);
@@ -90,9 +92,15 @@ export class OnboardingComponent {
 
   finishOnboarding(): void {
     this.isSubmitting.set(true);
-    this.coordSvc.setWeeklyTargetDays(this.form().weeklyDays);
-    setTimeout(() => {
-      this.router.navigate(['/dashboard']);
-    }, 800);
+    this.http.post(`${API_BASE}/mvp/onboarding`, this.form()).subscribe({
+      next: () => {
+        this.coordSvc.loadState();
+        this.isSubmitting.set(false);
+        this.router.navigate(['/dashboard']);
+      },
+      error: () => {
+        this.isSubmitting.set(false);
+      },
+    });
   }
 }

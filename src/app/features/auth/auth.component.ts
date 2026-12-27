@@ -71,18 +71,6 @@ export class AuthComponent implements OnInit {
     this.registerForm.patchValue({ role });
   }
 
-  loginDemo(role: 'client' | 'trainer' | 'nutritionist'): void {
-    this.isLoading.set(true);
-    this.errorMessage.set(null);
-    this.auth.loginAsDemoRole(role).subscribe({
-      error: (err) => {
-        this.isLoading.set(false);
-        this.errorMessage.set(this.getErrorMessage(err));
-      },
-      complete: () => this.isLoading.set(false),
-    });
-  }
-
   switchTab(tab: AuthTab): void {
     this.activeTab.set(tab);
     this.errorMessage.set(null);
