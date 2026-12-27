@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, Put, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Patch, Post, Put, Query, UseGuards } from '@nestjs/common';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import { AuthUser } from '../auth/interfaces/auth-user.interface';
@@ -10,8 +10,8 @@ export class MvpController {
   constructor(private readonly mvpService: MvpService) {}
 
   @Get('state')
-  getState(@CurrentUser() user: AuthUser) {
-    return this.mvpService.getState(user);
+  getState(@CurrentUser() user: AuthUser, @Query('clientId') clientId?: string) {
+    return this.mvpService.getState(user, clientId);
   }
 
   @Post('team/accept')
@@ -20,8 +20,12 @@ export class MvpController {
   }
 
   @Post('sessions/:id/toggle')
-  toggleSession(@CurrentUser() user: AuthUser, @Param('id') id: string) {
-    return this.mvpService.toggleSession(user, id);
+  toggleSession(
+    @CurrentUser() user: AuthUser,
+    @Param('id') id: string,
+    @Query('clientId') clientId?: string,
+  ) {
+    return this.mvpService.toggleSession(user, id, clientId);
   }
 
   @Post('checkins')
@@ -35,7 +39,7 @@ export class MvpController {
   @Post('proposals')
   createProposal(
     @CurrentUser() user: AuthUser,
-    @Body() body: { targetSummary: string; reason: string; asRole?: string },
+    @Body() body: { targetSummary: string; reason: string; asRole?: string; clientId?: string },
   ) {
     return this.mvpService.createProposal(user, body);
   }

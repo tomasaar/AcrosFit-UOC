@@ -230,4 +230,8 @@ export class DashboardComponent {
     this.confirmDeleteId.set(null);
     this.coordSvc.deleteAdminUser(userId);
   }
+
+  selectAssignedClient(clientId: string): void {
+    this.coordSvc.selectClient(clientId);
+  }
 }

@@ -7,15 +7,22 @@ import { AuthUser } from '../auth/interfaces/auth-user.interface';
 export class MvpService {
   constructor(private readonly prisma: PrismaService) {}
 
-  private async resolveClientId(user: AuthUser): Promise<string | null> {
+  private async resolveClientId(user: AuthUser, requestedClientId?: string): Promise<string | null> {
     if (user.role === 'client') return user.sub;
+    const roleFilter =
+      user.role === 'trainer'
+        ? { trainerId: user.sub }
+        : user.role === 'nutritionist'
+          ? { nutritionistId: user.sub }
+          : {};
+    if (requestedClientId) {
+      const match = await this.prisma.accompaniment.findFirst({
+        where: { ...roleFilter, clientId: requestedClientId },
+      });
+      if (match) return match.clientId;
+    }
     const acc = await this.prisma.accompaniment.findFirst({
-      where:
-        user.role === 'trainer'
-          ? { trainerId: user.sub }
-          : user.role === 'nutritionist'
-            ? { nutritionistId: user.sub }
-            : {},
+      where: roleFilter,
       orderBy: { createdAt: 'desc' },
     });
     if (acc) return acc.clientId;
@@ -25,6 +32,30 @@ export class MvpService {
     });
     if (anyClient) return anyClient.id;
     return null;
+  }
+
+  private async getAssignedClients(user: AuthUser) {
+    if (user.role === 'client') return [];
+    const roleFilter =
+      user.role === 'trainer'
+        ? { trainerId: user.sub }
+        : user.role === 'nutritionist'
+          ? { nutritionistId: user.sub }
+          : {};
+    const accs = await this.prisma.accompaniment.findMany({
+      where: roleFilter,
+      orderBy: { createdAt: 'desc' },
+      include: { client: { select: { id: true, name: true, email: true } } },
+    });
+    const seen = new Set<string>();
+    const list: { id: string; name: string; email: string }[] = [];
+    for (const a of accs) {
+      if (!seen.has(a.client.id)) {
+        seen.add(a.client.id);
+        list.push(a.client);
+      }
+    }
+    return list;
   }
 
   private scoreProfessionalAffinity(
@@ -174,11 +205,16 @@ export class MvpService {
     return 74;
   }
 
-  async getState(user: AuthUser) {
-    const clientId = await this.resolveClientId(user);
+  async getState(user: AuthUser, requestedClientId?: string) {
+    const [clientId, assignedClients] = await Promise.all([
+      this.resolveClientId(user, requestedClientId),
+      this.getAssignedClients(user),
+    ]);
     if (!clientId) {
       return {
+        clientId: null,
         clientName: null,
+        assignedClients,
         trainerName: null,
         nutritionistName: null,
         clientOnboarding: null,
@@ -279,7 +315,9 @@ export class MvpService {
       : 0;
 
     return {
+      clientId: acc.client.id,
       clientName: acc.client.name,
+      assignedClients,
       trainerName: acc.trainer?.name ?? null,
       trainerSpecialty: trainerSpec,
       trainerAffinity,
@@ -319,9 +357,9 @@ export class MvpService {
     return this.getState(user);
   }
 
-  async toggleSession(user: AuthUser, sessionId: string) {
-    const clientId = await this.resolveClientId(user);
-    if (!clientId) return this.getState(user);
+  async toggleSession(user: AuthUser, sessionId: string, requestedClientId?: string) {
+    const clientId = await this.resolveClientId(user, requestedClientId);
+    if (!clientId) return this.getState(user, requestedClientId);
     const { plan } = await this.ensureAccompanimentAndPlan(clientId);
     const sessions = plan.activityComponent ? JSON.parse(plan.activityComponent) : [];
     const updated = sessions.map((s: any) =>
@@ -331,7 +369,7 @@ export class MvpService {
       where: { id: plan.id },
       data: { activityComponent: JSON.stringify(updated) },
     });
-    return this.getState(user);
+    return this.getState(user, clientId);
   }
 
   async createCheckIn(user: AuthUser, body: { energy: number; sleep: number; stress: string; barriers?: string }) {
@@ -349,9 +387,9 @@ export class MvpService {
     return this.getState(user);
   }
 
-  async createProposal(user: AuthUser, body: { targetSummary: string; reason: string; asRole?: string }) {
-    const clientId = await this.resolveClientId(user);
-    if (!clientId) return this.getState(user);
+  async createProposal(user: AuthUser, body: { targetSummary: string; reason: string; asRole?: string; clientId?: string }) {
+    const clientId = await this.resolveClientId(user, body.clientId);
+    if (!clientId) return this.getState(user, body.clientId);
     const { plan } = await this.ensureAccompanimentAndPlan(clientId);
     let proposerId = user.sub;
     if (user.role === 'admin' && body.asRole) {
@@ -371,7 +409,7 @@ export class MvpService {
         status: ChangeStatus.PENDING,
       },
     });
-    return this.getState(user);
+    return this.getState(user, clientId);
   }
 
   async decideProposal(user: AuthUser, proposalId: string, body: { decision: 'accepted' | 'rejected'; comment?: string }) {

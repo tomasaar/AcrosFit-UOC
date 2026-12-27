@@ -163,6 +163,20 @@
 
   <!-- BLOQUE INTERACTIVO PROFESIONAL: Contexto del cliente + Editor de Ajuste (Entrenador / Nutricionista) -->
   @if (activeRole() !== 'client') {
+  @if ((state().assignedClients?.length ?? 0) > 0) {
+  <div class="role-switcher-bar" role="region" aria-label="Selector de persona asesorada asignada">
+    <span class="switcher-label">Mis asesorados asignados ({{ state().assignedClients?.length }}):</span>
+    <div class="switcher-pills">
+      @for (c of state().assignedClients; track c.id) {
+      <button type="button" class="switcher-pill" [class.active]="state().clientId === c.id"
+        (click)="selectAssignedClient(c.id)">
+        <lucide-icon name="user-round" [size]="15" />
+        <span>{{ c.name }}</span>
+      </button>
+      }
+    </div>
+  </div>
+  }
   <section class="pro-workspace-grid" aria-label="Espacio de trabajo profesional">
     <article class="mvp-action-card">
       <span class="mvp-tag">CU-03 / CU-07 · Perfil y Contexto de {{ clientDisplayName() }}</span>

@@ -73,8 +73,16 @@ export interface ClientOnboardingSummary {
   onboardingCompleted: boolean;
 }
 
+export interface AssignedClientOption {
+  id: string;
+  name: string;
+  email: string;
+}
+
 export interface MvpState {
+  clientId?: string | null;
   clientName?: string | null;
+  assignedClients?: AssignedClientOption[];
   trainerName?: string | null;
   trainerSpecialty?: string | null;
   trainerAffinity?: number;
@@ -110,6 +118,7 @@ export class CoordinationService {
   private readonly authSvc = inject(AuthService);
 
   private readonly _state = signal<MvpState>(structuredClone(EMPTY_STATE));
+  private readonly _selectedClientId = signal<string | null>(null);
   private readonly _adminUsers = signal<AdminUser[]>([]);
   private readonly _loading = signal(false);
   private readonly _error = signal<string | null>(null);
@@ -144,12 +153,18 @@ export class CoordinationService {
     () => this._state().sessions.filter(s => s.status === 'completed').length,
   );
 
-  loadState(): void {
+  loadState(clientId?: string): void {
+    const targetId = clientId ?? this._selectedClientId();
+    if (clientId) this._selectedClientId.set(clientId);
+    const query = targetId ? `?clientId=${encodeURIComponent(targetId)}` : '';
     this._loading.set(true);
     this._error.set(null);
-    this.http.get<MvpState>(`${API_BASE}/mvp/state`).subscribe({
+    this.http.get<MvpState>(`${API_BASE}/mvp/state${query}`).subscribe({
       next: (s) => {
         this._state.set(s);
+        if (s.clientId && !this._selectedClientId()) {
+          this._selectedClientId.set(s.clientId);
+        }
         this._loading.set(false);
       },
       error: (err) => {
@@ -157,6 +172,11 @@ export class CoordinationService {
         this._error.set(err?.error?.message || 'No se pudo cargar el estado desde el servidor.');
       },
     });
+  }
+
+  selectClient(clientId: string): void {
+    this._selectedClientId.set(clientId);
+    this.loadState(clientId);
   }
 
   setStateFromServer(state: MvpState): void {
@@ -180,7 +200,9 @@ export class CoordinationService {
   }
 
   toggleSessionStatus(sessionId: string): void {
-    this.http.post<MvpState>(`${API_BASE}/mvp/sessions/${sessionId}/toggle`, {}).subscribe({
+    const targetId = this._selectedClientId() ?? this._state().clientId;
+    const query = targetId ? `?clientId=${encodeURIComponent(targetId)}` : '';
+    this.http.post<MvpState>(`${API_BASE}/mvp/sessions/${sessionId}/toggle${query}`, {}).subscribe({
       next: (s) => this._state.set(s),
       error: (err) => this._error.set(err?.error?.message || 'No se pudo actualizar la sesión.'),
     });
@@ -198,11 +220,13 @@ export class CoordinationService {
     targetSummary: string,
     reason: string,
   ): void {
+    const clientId = this._selectedClientId() ?? this._state().clientId ?? undefined;
     this.http
       .post<MvpState>(`${API_BASE}/mvp/proposals`, {
         targetSummary: targetSummary.trim(),
         reason: reason.trim(),
         asRole: authorRole,
+        clientId,
       })
       .subscribe({
         next: (s) => this._state.set(s),
