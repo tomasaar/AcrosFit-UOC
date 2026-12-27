@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -51,6 +51,20 @@ export class OnboardingComponent {
 
   // Estado de envío
   protected readonly isSubmitting = signal(false);
+
+  private initials(name: string): string {
+    return name.trim().split(/\s+/).slice(0, 2).map(p => p[0]).join('').toUpperCase() || 'AF';
+  }
+
+  protected readonly proposedTrainer = computed(() => {
+    const name = this.coordSvc.state().trainerName || 'Sin entrenador asignado';
+    return { name, initials: this.coordSvc.state().trainerName ? this.initials(name) : 'EN' };
+  });
+
+  protected readonly proposedNutritionist = computed(() => {
+    const name = this.coordSvc.state().nutritionistName || 'Sin nutricionista asignado';
+    return { name, initials: this.coordSvc.state().nutritionistName ? this.initials(name) : 'NU' };
+  });
 
   setGoal(val: string): void {
     this.form.update(f => ({ ...f, goal: val }));

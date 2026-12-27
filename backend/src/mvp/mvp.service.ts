@@ -39,8 +39,8 @@ export class MvpService {
     });
 
     if (!acc) {
-      const trainer = await this.prisma.user.findFirst({ where: { role: UserRole.TRAINER } });
-      const nutritionist = await this.prisma.user.findFirst({ where: { role: UserRole.NUTRITIONIST } });
+      const trainer = await this.prisma.user.findFirst({ where: { role: UserRole.TRAINER, isBlocked: false } });
+      const nutritionist = await this.prisma.user.findFirst({ where: { role: UserRole.NUTRITIONIST, isBlocked: false } });
       acc = await this.prisma.accompaniment.create({
         data: {
           clientId,
@@ -54,6 +54,27 @@ export class MvpService {
           nutritionist: { select: { id: true, name: true, email: true } },
         },
       });
+    } else if (!acc.trainerId || !acc.nutritionistId) {
+      const trainer = !acc.trainerId
+        ? await this.prisma.user.findFirst({ where: { role: UserRole.TRAINER, isBlocked: false } })
+        : null;
+      const nutritionist = !acc.nutritionistId
+        ? await this.prisma.user.findFirst({ where: { role: UserRole.NUTRITIONIST, isBlocked: false } })
+        : null;
+      if (trainer || nutritionist) {
+        acc = await this.prisma.accompaniment.update({
+          where: { id: acc.id },
+          data: {
+            ...(trainer ? { trainerId: trainer.id } : {}),
+            ...(nutritionist ? { nutritionistId: nutritionist.id } : {}),
+          },
+          include: {
+            client: { select: { id: true, name: true, email: true } },
+            trainer: { select: { id: true, name: true, email: true } },
+            nutritionist: { select: { id: true, name: true, email: true } },
+          },
+        });
+      }
     }
 
     let plan = await this.prisma.plan.findFirst({

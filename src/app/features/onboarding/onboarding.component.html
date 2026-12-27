@@ -348,9 +348,9 @@
           <!-- Entrenador -->
           <article class="match-card">
             <div class="match-header">
-              <div class="match-avatar trainer">MV</div>
+              <div class="match-avatar trainer">{{ proposedTrainer().initials }}</div>
               <div>
-                <h3>Marcos Vargas</h3>
+                <h3>{{ proposedTrainer().name }}</h3>
                 <span class="match-badge">Entrenador Personal</span>
               </div>
             </div>
@@ -366,9 +366,9 @@
           <!-- Nutricionista -->
           <article class="match-card">
             <div class="match-header">
-              <div class="match-avatar nutritionist">ER</div>
+              <div class="match-avatar nutritionist">{{ proposedNutritionist().initials }}</div>
               <div>
-                <h3>Raquel Gómez</h3>
+                <h3>{{ proposedNutritionist().name }}</h3>
                 <span class="match-badge">Dietista-Nutricionista</span>
               </div>
             </div>

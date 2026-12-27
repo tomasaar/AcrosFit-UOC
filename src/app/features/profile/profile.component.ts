@@ -33,19 +33,19 @@ export class ProfileComponent implements OnInit {
     const u = this.authSvc.user();
     return {
       id: u?.id || 'default',
-      name: u?.name || (u?.email ? u.email.split('@')[0] : 'Laura Martínez'),
-      email: u?.email || 'laura@acrosfit.es',
+      name: u?.name || (u?.email ? u.email.split('@')[0] : 'Usuario'),
+      email: u?.email || '',
       role: u?.role || 'client',
-      initial: (u?.name || u?.email || 'L')[0].toUpperCase(),
+      initial: (u?.name || u?.email || 'U')[0].toUpperCase(),
     };
   });
 
   protected profileForm: ProfileData = {
-    name: 'Laura Martínez',
-    phone: '+34 612 345 678',
-    city: 'Barcelona',
+    name: '',
+    phone: '',
+    city: '',
     weeklyDays: 3,
-    sensitivities: 'Intolerancia leve a la lactosa',
+    sensitivities: '',
     consentSharing: true,
     consentAnalytics: false,
   };
