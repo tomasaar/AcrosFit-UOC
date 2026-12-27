@@ -1,8 +1,8 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
-import { tap, catchError } from 'rxjs/operators';
-import { Observable, of, throwError } from 'rxjs';
+import { tap } from 'rxjs/operators';
+import { Observable } from 'rxjs';
 import {
   AuthState,
   AuthTokens,
@@ -13,7 +13,6 @@ import {
 
 const TOKEN_KEY = 'acros-fit-token';
 const USER_KEY  = 'acros-fit-user';
-const REGISTERED_USERS_KEY = 'acros-fit-registered-users';
 
 // URL base de la API: en local apunta a localhost:3001; en producción (Vercel)
 // utiliza la URL configurada o el servicio desplegado en Railway.
@@ -47,58 +46,17 @@ export class AuthService {
   // ── Operaciones de autenticación ─────────────────────────────────────────────
 
   login(req: LoginRequest): Observable<AuthTokens> {
-    const isRemoteNoCustomApi = this.isRemoteWithoutCustomApi();
-    if (isRemoteNoCustomApi) {
-      const tokens = this.tryLocalAuthLogin(req.email, req.password);
-      if (tokens) {
-        this.handleTokens(tokens);
-        return of(tokens);
-      }
-      return throwError(() => ({ status: 401, message: 'Credenciales incorrectas.' }));
-    }
-
     return this.http
       .post<AuthTokens>(`${API_BASE}/auth/login`, req)
-      .pipe(
-        tap(tokens => this.handleTokens(tokens)),
-        catchError(err => {
-          if (err?.status === 0) {
-            const tokens = this.tryLocalAuthLogin(req.email, req.password);
-            if (tokens) {
-              this.handleTokens(tokens);
-              return of(tokens);
-            }
-            return throwError(() => ({ status: 401, message: 'Credenciales incorrectas.' }));
-          }
-          return throwError(() => err);
-        }),
-      );
+      .pipe(tap(tokens => this.handleTokens(tokens)));
   }
 
   register(req: RegisterRequest): Observable<AuthTokens> {
     const selectedRole = req.role ?? 'client';
     const nextRoute = selectedRole === 'client' ? '/onboarding' : '/dashboard';
-    if (this.isRemoteWithoutCustomApi()) {
-      const res = this.tryLocalRegister(req);
-      if ('status' in res) return throwError(() => res);
-      this.handleTokens(res, nextRoute);
-      return of(res);
-    }
-
     return this.http
       .post<AuthTokens>(`${API_BASE}/auth/register`, req)
-      .pipe(
-        tap(tokens => this.handleTokens(tokens, nextRoute)),
-        catchError(err => {
-          if (err?.status === 0) {
-            const res = this.tryLocalRegister(req);
-            if ('status' in res) return throwError(() => res);
-            this.handleTokens(res, nextRoute);
-            return of(res);
-          }
-          return throwError(() => err);
-        }),
-      );
+      .pipe(tap(tokens => this.handleTokens(tokens, nextRoute)));
   }
 
   logout(): void {
@@ -108,20 +66,14 @@ export class AuthService {
     this.router.navigate(['/']);
   }
 
-  /** Acceso directo evaluativo para probar los 3 perfiles del MVP en despliegue público. */
-  loginAsDemoRole(role: 'client' | 'trainer' | 'nutritionist'): void {
-    const profiles = {
-      client: { id: 'demo-client-01', email: 'laura@acrosfit.es', name: 'Laura Martínez', role: 'client' as const },
-      trainer: { id: 'demo-trainer-01', email: 'marcos@acrosfit.es', name: 'Marcos Vargas', role: 'trainer' as const },
-      nutritionist: { id: 'demo-nutri-01', email: 'raquel@acrosfit.es', name: 'Raquel Gómez', role: 'nutritionist' as const },
+  /** Inicia sesión real contra la API NestJS + Supabase usando las cuentas sembradas de evaluación. */
+  loginAsDemoRole(role: 'client' | 'trainer' | 'nutritionist'): Observable<AuthTokens> {
+    const emails = {
+      client: 'laura@acrosfit.es',
+      trainer: 'marcos@acrosfit.es',
+      nutritionist: 'raquel@acrosfit.es',
     };
-    const user = profiles[role];
-    const payload = btoa(JSON.stringify({ sub: user.id, email: user.email, role: user.role, name: user.name }));
-    const token = `eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.${payload}.eval_session`;
-    this._state.set({ user, token, isAuthenticated: true });
-    localStorage.setItem(TOKEN_KEY, token);
-    localStorage.setItem(USER_KEY, JSON.stringify(user));
-    this.router.navigate(['/dashboard']);
+    return this.login({ email: emails[role], password: 'AcrosFit!2027' });
   }
 
   getToken(): string | null {
@@ -178,59 +130,5 @@ export class AuthService {
       } catch { /* ignorar — datos corruptos */ }
     }
     return { user: null, token: null, isAuthenticated: false };
-  }
-
-  private isRemoteWithoutCustomApi(): boolean {
-    if (typeof window === 'undefined') return false;
-    const custom = (window as unknown as { __ACROS_API_URL__?: string }).__ACROS_API_URL__;
-    if (custom) return false;
-    const host = window.location.hostname;
-    return host !== 'localhost' && host !== '127.0.0.1';
-  }
-
-  private getDocumentedAccounts(): Record<string, { id: string; name: string; role: User['role']; pass: string }> {
-    return {
-      'tacosta@uoc.edu': { id: 'usr-master-01', name: 'Tomás Acosta (Maestro)', role: 'admin', pass: 'AcrosFit!2027Master' },
-      'laura@acrosfit.es': { id: 'demo-client-01', name: 'Laura Martínez', role: 'client', pass: 'AcrosFit!2027' },
-      'marcos@acrosfit.es': { id: 'demo-trainer-01', name: 'Marcos Vargas', role: 'trainer', pass: 'AcrosFit!2027' },
-      'raquel@acrosfit.es': { id: 'demo-nutri-01', name: 'Raquel Gómez', role: 'nutritionist', pass: 'AcrosFit!2027' },
-    };
-  }
-
-  private getRegisteredAccounts(): Record<string, { id: string; name: string; role: User['role']; pass: string }> {
-    try {
-      const raw = localStorage.getItem(REGISTERED_USERS_KEY);
-      return raw ? JSON.parse(raw) : {};
-    } catch {
-      return {};
-    }
-  }
-
-  private tryLocalAuthLogin(email: string, password: string): AuthTokens | null {
-    const normalized = email.trim().toLowerCase();
-    const all = { ...this.getDocumentedAccounts(), ...this.getRegisteredAccounts() };
-    const match = all[normalized];
-    if (!match || match.pass !== password) return null;
-    const payload = btoa(JSON.stringify({ sub: match.id, email: normalized, role: match.role, name: match.name }));
-    return { access_token: `eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.${payload}.eval_session` };
-  }
-
-  private tryLocalRegister(req: RegisterRequest): AuthTokens | { status: number; message: string } {
-    const normalized = req.email.trim().toLowerCase();
-    const existing = { ...this.getDocumentedAccounts(), ...this.getRegisteredAccounts() };
-    if (existing[normalized]) {
-      return { status: 409, message: 'Ya existe una cuenta con ese correo.' };
-    }
-    const newUser = {
-      id: `usr-${Date.now()}`,
-      name: req.name.trim(),
-      role: (req.role ?? 'client') as User['role'],
-      pass: req.password,
-    };
-    const reg = this.getRegisteredAccounts();
-    reg[normalized] = newUser;
-    localStorage.setItem(REGISTERED_USERS_KEY, JSON.stringify(reg));
-    const payload = btoa(JSON.stringify({ sub: newUser.id, email: normalized, role: newUser.role, name: newUser.name }));
-    return { access_token: `eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.${payload}.eval_session` };
   }
 }

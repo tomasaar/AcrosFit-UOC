@@ -29,7 +29,15 @@ describe('DashboardComponent (Multiprofile MVP Flow & RBAC)', () => {
   });
 
   it('should hide role switcher for regular client and render client consensus actions', async () => {
-    authSvc.loginAsDemoRole('client');
+    const payload = btoa(JSON.stringify({ sub: 'demo-client-01', email: 'laura@acrosfit.es', role: 'client', name: 'Laura Martínez' }));
+    localStorage.setItem('acros-fit-token', `h.${payload}.s`);
+    localStorage.setItem('acros-fit-user', JSON.stringify({ id: 'demo-client-01', email: 'laura@acrosfit.es', role: 'client', name: 'Laura Martínez' }));
+    TestBed.resetTestingModule();
+    await TestBed.configureTestingModule({
+      imports: [DashboardComponent],
+      providers: [...appConfig.providers, provideHttpClient(), provideRouter([])],
+    }).compileComponents();
+
     fixture = TestBed.createComponent(DashboardComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
