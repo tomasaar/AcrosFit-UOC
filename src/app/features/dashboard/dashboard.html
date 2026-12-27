@@ -248,24 +248,88 @@
         }} para asignar nueva sesión).
       </div>
       }
-      <div style="margin-bottom: 0.75rem;">
-        <span style="display:block; font-size:0.78rem; font-weight:600; color:var(--text-muted, #64748b); margin-bottom:0.4rem;">
-          Plantillas rápidas ({{ activeRole() === 'trainer' ? 'Entrenamiento' : 'Nutrición' }}):
-        </span>
-        <div class="switcher-pills">
-          @for (preset of proposalPresets(); track preset.label) {
-          <button type="button" class="switcher-pill" (click)="applyProposalPreset(preset.target, preset.reason)">
-            <span>+ {{ preset.label }}</span>
-          </button>
-          }
-        </div>
-      </div>
       <form class="pro-proposal-form" (ngSubmit)="submitProfessionalProposal()">
-        <input type="text" class="proposal-comment-input"
-          [placeholder]="activeRole() === 'trainer' ? 'Ej.: Reducir sesión de viernes a 30 min técnica' : 'Ej.: Añadir cena rápida de recuperación los jueves'"
-          [(ngModel)]="proposalTarget" name="proposalTarget" required />
-        <input type="text" class="proposal-comment-input" placeholder="Motivo técnico / adaptación al check-in..."
-          [(ngModel)]="proposalReason" name="proposalReason" required />
+        @if (activeRole() === 'trainer') {
+        <div style="display:grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap:0.5rem;">
+          <div>
+            <label style="display:block;font-size:0.75rem;font-weight:600;margin-bottom:0.2rem;">Día</label>
+            <select class="proposal-comment-input" [(ngModel)]="workoutDay" name="workoutDay">
+              <option value="Lunes">Lunes</option>
+              <option value="Martes">Martes</option>
+              <option value="Miércoles">Miércoles</option>
+              <option value="Jueves">Jueves</option>
+              <option value="Viernes">Viernes</option>
+              <option value="Sábado">Sábado</option>
+              <option value="Domingo">Domingo</option>
+            </select>
+          </div>
+          <div>
+            <label style="display:block;font-size:0.75rem;font-weight:600;margin-bottom:0.2rem;">Tipo</label>
+            <select class="proposal-comment-input" [(ngModel)]="workoutType" name="workoutType">
+              <option value="Fuerza">Fuerza</option>
+              <option value="Cardio">Cardio</option>
+              <option value="Movilidad">Movilidad</option>
+              <option value="Control Estrés">Control Estrés</option>
+            </select>
+          </div>
+          <div>
+            <label style="display:block;font-size:0.75rem;font-weight:600;margin-bottom:0.2rem;">Duración</label>
+            <select class="proposal-comment-input" [(ngModel)]="workoutDuration" name="workoutDuration">
+              <option value="30 min">30 min</option>
+              <option value="35 min">35 min</option>
+              <option value="45 min">45 min</option>
+              <option value="60 min">60 min</option>
+            </select>
+          </div>
+        </div>
+        } @else {
+        <div style="display:grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap:0.5rem;">
+          <div>
+            <label style="display:block;font-size:0.75rem;font-weight:600;margin-bottom:0.2rem;">Toma del día</label>
+            <select class="proposal-comment-input" [(ngModel)]="mealSlot" name="mealSlot">
+              <option value="Desayuno">Desayuno</option>
+              <option value="Media mañana">Media mañana</option>
+              <option value="Comida principal">Comida principal</option>
+              <option value="Merienda">Merienda</option>
+              <option value="Cena ligera">Cena ligera</option>
+            </select>
+          </div>
+          <div>
+            <label style="display:block;font-size:0.75rem;font-weight:600;margin-bottom:0.2rem;">Horario</label>
+            <select class="proposal-comment-input" [(ngModel)]="mealTimeWindow" name="mealTimeWindow">
+              <option value="07:30 – 08:30">07:30 – 08:30</option>
+              <option value="11:00 – 11:30">11:00 – 11:30</option>
+              <option value="14:00 – 15:00">14:00 – 15:00</option>
+              <option value="17:30 – 18:00">17:30 – 18:00</option>
+              <option value="20:30 – 21:30">20:30 – 21:30</option>
+            </select>
+          </div>
+          <div>
+            <label style="display:block;font-size:0.75rem;font-weight:600;margin-bottom:0.2rem;">Macros estimados</label>
+            <input type="text" class="proposal-comment-input" [(ngModel)]="mealMacros" name="mealMacros" />
+          </div>
+        </div>
+        }
+
+        <div>
+          <span style="display:block; font-size:0.75rem; font-weight:600; color:var(--text-muted, #64748b); margin-bottom:0.35rem;">
+            {{ activeRole() === 'trainer' ? 'Añadir bloques / ejercicios:' : 'Añadir alimentos / platos:' }}
+          </span>
+          <div class="switcher-pills">
+            @for (chip of builderChips(); track chip) {
+            <button type="button" class="switcher-pill" (click)="appendBuilderItem(chip)">
+              <span>+ {{ chip }}</span>
+            </button>
+            }
+          </div>
+        </div>
+
+        <textarea rows="2" class="proposal-comment-input" style="resize:vertical; min-height:64px;"
+          [placeholder]="activeRole() === 'trainer' ? 'Describe los ejercicios o ajusta los bloques añadidos...' : 'Describe los alimentos de la toma o combina los platos rápidos...'"
+          [(ngModel)]="proposalTarget" name="proposalTarget" required></textarea>
+        <textarea rows="2" class="proposal-comment-input" style="resize:vertical; min-height:52px;"
+          placeholder="Indicaciones para el asesorado / motivo técnico de adaptación..."
+          [(ngModel)]="proposalReason" name="proposalReason" required></textarea>
         <div class="proposal-btns">
           <button type="submit" class="btn-primary-action">
             <lucide-icon name="refresh-cw" [size]="16" />

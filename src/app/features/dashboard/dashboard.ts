@@ -174,6 +174,40 @@ export class DashboardComponent {
     this.proposalComment.set('');
   }
 
+  // Constructor estructurado (Entrenador: Día/Tipo/Duración | Nutricionista: Toma/Horario/Macros)
+  protected readonly workoutDay = signal('Lunes');
+  protected readonly workoutType = signal('Fuerza');
+  protected readonly workoutDuration = signal('45 min');
+  protected readonly mealSlot = signal('Comida principal');
+  protected readonly mealTimeWindow = signal('14:00 – 15:00');
+  protected readonly mealMacros = signal('520 kcal · 35g P · 48g HC · 18g G');
+
+  protected readonly builderChips = computed(() => {
+    if (this.activeRole() === 'trainer') {
+      return [
+        'Sentadilla goblet 3x12',
+        'Press con mancuernas 3x10',
+        'Remo en suspensión 3x12',
+        'Plancha core 3x45s',
+        'Rodaje continuo RPE 6/10',
+        'Movilidad torácica y cadera 15 min',
+      ];
+    }
+    return [
+      'Tostada integral + AOVE + 2 huevos',
+      'Porridge avena sin lactosa + frutos rojos',
+      'Salmón a la plancha + quinoa + brócoli',
+      'Lubina al horno + patata asada + judías',
+      'Crema de calabaza + pollo a la plancha',
+      'Yogur proteico natural + nueces',
+    ];
+  });
+
+  appendBuilderItem(item: string): void {
+    const cur = this.proposalTarget().trim();
+    this.proposalTarget.set(cur ? `${cur} + ${item}` : item);
+  }
+
   submitProfessionalProposal(): void {
     const role = this.activeRole();
     if (role === 'client') return;
@@ -181,7 +215,12 @@ export class DashboardComponent {
     const reason = this.proposalReason().trim();
     if (!summary || !reason) return;
 
-    this.coordSvc.createProposal(role, summary, reason);
+    const meta =
+      role === 'trainer'
+        ? { day: this.workoutDay(), type: this.workoutType(), duration: this.workoutDuration() }
+        : { meal: this.mealSlot(), timeWindow: this.mealTimeWindow(), macros: this.mealMacros() };
+
+    this.coordSvc.createProposal(role, summary, `[META:${JSON.stringify(meta)}] ${reason}`);
     this.proposalTarget.set('');
     this.proposalReason.set('');
     this.proposalSentBanner.set(true);

@@ -266,7 +266,7 @@ export class MvpService {
 
     const proposals = changesRaw.map(ch => {
       const role = ch.proposer.role === UserRole.NUTRITIONIST ? 'nutritionist' : 'trainer';
-      let reason = ch.reason ?? '';
+      let reason = (ch.reason ?? '').replace(/\[META:.*?\]\s*/, '');
       let clientComment: string | undefined;
       if (reason.includes('||COMMENT:')) {
         const parts = reason.split('||COMMENT:');
@@ -430,16 +430,21 @@ export class MvpService {
     });
 
     if (body.decision === 'accepted') {
-      if (change.proposer.role === UserRole.TRAINER) {
+        if (change.proposer.role === UserRole.TRAINER) {
         const sessions = change.plan.activityComponent ? JSON.parse(change.plan.activityComponent) : [];
+        const metaMatch = (change.reason ?? '').match(/\[META:(.*?)\]/);
+        let meta: any = {};
+        if (metaMatch) {
+          try { meta = JSON.parse(metaMatch[1]); } catch { /* ignore */ }
+        }
         sessions.push({
           id: `w-${Date.now()}`,
-          day: 'Ajuste acordado',
+          day: meta.day || 'Sesión acordada',
           title: change.description,
-          duration: 'Adaptado',
-          type: 'Consenso',
+          duration: meta.duration || '40 min',
+          type: meta.type || 'Adaptado',
           status: 'planned',
-          notes: change.reason ?? '',
+          notes: (change.reason ?? '').replace(/\[META:.*?\]\s*/, ''),
         });
         await this.prisma.plan.update({
           where: { id: change.planId },
@@ -447,13 +452,18 @@ export class MvpService {
         });
       } else if (change.proposer.role === UserRole.NUTRITIONIST) {
         const nutrition = change.plan.nutritionComponent ? JSON.parse(change.plan.nutritionComponent) : [];
+        const metaMatch = (change.reason ?? '').match(/\[META:(.*?)\]/);
+        let meta: any = {};
+        if (metaMatch) {
+          try { meta = JSON.parse(metaMatch[1]); } catch { /* ignore */ }
+        }
         nutrition.push({
           id: `n-${Date.now()}`,
-          meal: 'Pauta ajustada por consenso',
-          timeWindow: 'Según planificación',
+          meal: meta.meal || 'Pauta acordada',
+          timeWindow: meta.timeWindow || 'Según planificación',
           description: change.description,
-          macronutrients: 'Sincronizado con carga física',
-          advice: change.reason ?? '',
+          macronutrients: meta.macros || 'Sincronizado con carga física',
+          advice: (change.reason ?? '').replace(/\[META:.*?\]\s*/, ''),
         });
         await this.prisma.plan.update({
           where: { id: change.planId },
