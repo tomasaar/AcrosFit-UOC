@@ -77,8 +77,10 @@ export interface MvpState {
   clientName?: string | null;
   trainerName?: string | null;
   trainerSpecialty?: string | null;
+  trainerAffinity?: number;
   nutritionistName?: string | null;
   nutritionistSpecialty?: string | null;
+  nutritionistAffinity?: number;
   teamCompatibility?: number;
   clientOnboarding?: ClientOnboardingSummary | null;
   teamStatus: 'proposed' | 'active';
@@ -155,6 +157,10 @@ export class CoordinationService {
         this._error.set(err?.error?.message || 'No se pudo cargar el estado desde el servidor.');
       },
     });
+  }
+
+  setStateFromServer(state: MvpState): void {
+    this._state.set(state);
   }
 
   acceptTeam(): void {

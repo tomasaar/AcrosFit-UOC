@@ -27,24 +27,65 @@ export class MvpService {
     return null;
   }
 
-  private async pickBestProfessional(role: UserRole, clientContextText: string) {
+  private scoreProfessionalAffinity(
+    role: UserRole,
+    specialty: string | null | undefined,
+    prefs: Record<string, any>,
+  ): number {
+    if (!specialty) return 0;
+    const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const spec = norm(specialty);
+    const goal = norm(String(prefs.goal ?? ''));
+    const work = norm(String(prefs.workContext ?? ''));
+    const place = norm(String(prefs.trainingPlace ?? ''));
+    const diet = norm(String(prefs.dietPreference ?? ''));
+    const sens = norm(String(prefs.sensitivities ?? '')).trim();
+
+    let score = 72;
+
+    if (role === UserRole.TRAINER) {
+      if (goal === 'energy' && (spec.includes('energia') || spec.includes('laboral'))) score += 22;
+      if (goal === 'strength' && (spec.includes('fuerza') || spec.includes('composicion') || spec.includes('recomposicion'))) {
+        score += spec.includes('composicion') ? 24 : 20;
+      }
+      if (goal === 'running' && (spec.includes('carrera') || spec.includes('resistencia'))) score += 24;
+      if (goal === 'habits' && (spec.includes('movilidad') || spec.includes('postura') || spec.includes('estres'))) score += 24;
+
+      if (work === 'sedentary' && (spec.includes('movilidad') || spec.includes('postura') || spec.includes('laboral'))) score += 4;
+      if (work === 'active' && (spec.includes('fuerza') || spec.includes('carrera'))) score += 3;
+      if (place === 'outdoor' && (spec.includes('carrera') || spec.includes('resistencia'))) score += 4;
+      if (place === 'gym' && (spec.includes('composicion') || spec.includes('fuerza'))) score += 3;
+    } else if (role === UserRole.NUTRITIONIST) {
+      if (sens.length > 0 && (spec.includes('clinica') || spec.includes('alergias') || spec.includes('intolerancias'))) {
+        score += 24;
+      }
+      if ((diet === 'vegetarian' || diet === 'vegan') && (spec.includes('vegetariana') || spec.includes('plant-based'))) {
+        score += 24;
+      }
+      if ((diet === 'mediterranean' || diet === 'flexible') && (spec.includes('flexibilidad') || spec.includes('deportiva'))) {
+        score += 20;
+      }
+      if (goal === 'energy' && (spec.includes('energia') || spec.includes('rendimiento'))) score += 22;
+      if ((goal === 'strength' || goal === 'running') && (spec.includes('deportiva') || spec.includes('metabolica'))) score += 6;
+      if (goal === 'habits' && spec.includes('flexibilidad')) score += 4;
+    }
+
+    return Math.min(98, score);
+  }
+
+  private async pickBestProfessional(role: UserRole, prefs: Record<string, any>) {
     const candidates = await this.prisma.user.findMany({
       where: { role, isBlocked: false },
       include: { professionalProfile: { select: { specialty: true } } },
       orderBy: { createdAt: 'asc' },
     });
-    if (candidates.length <= 1 || !clientContextText.trim()) {
-      return candidates[0] ?? null;
-    }
-    const tokens = clientContextText
-      .toLowerCase()
-      .split(/[\s,.;:/()]+/)
-      .filter((t) => t.length >= 4);
+    if (candidates.length === 0) return null;
+    if (candidates.length === 1) return candidates[0];
+
     let best = candidates[0];
     let bestScore = -1;
     for (const c of candidates) {
-      const spec = (c.professionalProfile?.specialty ?? '').toLowerCase();
-      const score = tokens.reduce((acc, tok) => (spec.includes(tok) ? acc + 1 : acc), 0);
+      const score = this.scoreProfessionalAffinity(role, c.professionalProfile?.specialty, prefs);
       if (score > bestScore) {
         bestScore = score;
         best = c;
@@ -68,11 +109,10 @@ export class MvpService {
     if (!acc || !acc.trainerId || !acc.nutritionistId) {
       const cp = await this.prisma.clientProfile.findUnique({ where: { userId: clientId } });
       const prefs = (cp?.preferences as Record<string, any>) || {};
-      const contextText = `${prefs.goal ?? ''} ${prefs.dietPreference ?? ''} ${prefs.sensitivities ?? ''} ${prefs.workContext ?? ''}`;
 
       if (!acc) {
-        const trainer = await this.pickBestProfessional(UserRole.TRAINER, contextText);
-        const nutritionist = await this.pickBestProfessional(UserRole.NUTRITIONIST, contextText);
+        const trainer = await this.pickBestProfessional(UserRole.TRAINER, prefs);
+        const nutritionist = await this.pickBestProfessional(UserRole.NUTRITIONIST, prefs);
         acc = await this.prisma.accompaniment.create({
           data: {
             clientId,
@@ -83,9 +123,9 @@ export class MvpService {
           include: proInclude,
         });
       } else {
-        const trainer = !acc.trainerId ? await this.pickBestProfessional(UserRole.TRAINER, contextText) : null;
+        const trainer = !acc.trainerId ? await this.pickBestProfessional(UserRole.TRAINER, prefs) : null;
         const nutritionist = !acc.nutritionistId
-          ? await this.pickBestProfessional(UserRole.NUTRITIONIST, contextText)
+          ? await this.pickBestProfessional(UserRole.NUTRITIONIST, prefs)
           : null;
         if (trainer || nutritionist) {
           acc = await this.prisma.accompaniment.update({
@@ -231,8 +271,8 @@ export class MvpService {
 
     const trainerSpec = acc.trainer?.professionalProfile?.specialty ?? null;
     const nutritionistSpec = acc.nutritionist?.professionalProfile?.specialty ?? null;
-    const trainerAffinity = this.computeAffinity(trainerSpec, `${prefs.goal ?? ''} ${prefs.workContext ?? ''} ${prefs.trainingPlace ?? ''}`);
-    const nutritionistAffinity = this.computeAffinity(nutritionistSpec, `${prefs.goal ?? ''} ${prefs.dietPreference ?? ''} ${prefs.sensitivities ?? ''}`);
+    const trainerAffinity = this.scoreProfessionalAffinity(UserRole.TRAINER, trainerSpec, prefs);
+    const nutritionistAffinity = this.scoreProfessionalAffinity(UserRole.NUTRITIONIST, nutritionistSpec, prefs);
     const activeAffinities = [trainerAffinity, nutritionistAffinity].filter((a) => a > 0);
     const teamCompatibility = activeAffinities.length
       ? Math.round(activeAffinities.reduce((a, b) => a + b, 0) / activeAffinities.length)
@@ -242,8 +282,10 @@ export class MvpService {
       clientName: acc.client.name,
       trainerName: acc.trainer?.name ?? null,
       trainerSpecialty: trainerSpec,
+      trainerAffinity,
       nutritionistName: acc.nutritionist?.name ?? null,
       nutritionistSpecialty: nutritionistSpec,
+      nutritionistAffinity,
       teamCompatibility,
       clientOnboarding: {
         goal: prefs.goal ?? null,
@@ -388,21 +430,36 @@ export class MvpService {
   async saveOnboarding(user: AuthUser, body: any) {
     const existing = await this.prisma.clientProfile.findUnique({ where: { userId: user.sub } });
     const prevPrefs = (existing?.preferences as Record<string, any>) || {};
+    const mergedPrefs = { ...prevPrefs, ...body, weeklyDays: Number(body.weeklyDays ?? 3) };
     await this.prisma.clientProfile.upsert({
       where: { userId: user.sub },
       update: {
         objectives: body.goal ?? existing?.objectives,
-        preferences: { ...prevPrefs, ...body, weeklyDays: Number(body.weeklyDays ?? 3) },
+        preferences: mergedPrefs,
         onboardingCompleted: true,
       },
       create: {
         userId: user.sub,
         objectives: body.goal ?? '',
-        preferences: { ...body, weeklyDays: Number(body.weeklyDays ?? 3) },
+        preferences: mergedPrefs,
         onboardingCompleted: true,
       },
     });
-    return { ok: true };
+
+    const { acc } = await this.ensureAccompanimentAndPlan(user.sub);
+    if (acc.status === AccompanimentStatus.PENDING) {
+      const bestTrainer = await this.pickBestProfessional(UserRole.TRAINER, mergedPrefs);
+      const bestNutritionist = await this.pickBestProfessional(UserRole.NUTRITIONIST, mergedPrefs);
+      await this.prisma.accompaniment.update({
+        where: { id: acc.id },
+        data: {
+          trainerId: bestTrainer?.id ?? null,
+          nutritionistId: bestNutritionist?.id ?? null,
+        },
+      });
+    }
+
+    return this.getState(user);
   }
 
   async getProfile(user: AuthUser) {

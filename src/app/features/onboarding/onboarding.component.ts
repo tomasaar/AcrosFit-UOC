@@ -5,7 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { LucideAngularModule } from 'lucide-angular';
 import { API_BASE, AuthService } from '../../core/services/auth';
-import { CoordinationService } from '../../core/services/coordination.service';
+import { CoordinationService, MvpState } from '../../core/services/coordination.service';
 
 export interface OnboardingData {
   goal: string;
@@ -56,39 +56,21 @@ export class OnboardingComponent {
     return name.trim().split(/\s+/).slice(0, 2).map(p => p[0]).join('').toUpperCase() || 'AF';
   }
 
-  private computeAffinity(specialty: string | null | undefined, clientSignals: string[]): number {
-    if (!specialty) return 0;
-    const norm = (s: string) =>
-      s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-    const spec = norm(specialty);
-    const tokens = norm(clientSignals.join(' '))
-      .split(/[\s,.;:/()_-]+/)
-      .filter(t => t.length >= 4);
-    const matches = tokens.filter(t => spec.includes(t)).length;
-    if (matches >= 2) return 95;
-    if (matches === 1) return 86;
-    return 74;
-  }
-
   protected readonly proposedTrainer = computed(() => {
-    const name = this.coordSvc.state().trainerName || 'Sin entrenador asignado';
-    const hasTrainer = !!this.coordSvc.state().trainerName;
-    const specialty = this.coordSvc.state().trainerSpecialty || 'Especialista en actividad física adaptada al perfil.';
-    const f = this.form();
-    const affinity = hasTrainer
-      ? this.computeAffinity(this.coordSvc.state().trainerSpecialty, [f.goal, f.workContext, f.trainingPlace])
-      : 0;
+    const s = this.coordSvc.state();
+    const hasTrainer = !!s.trainerName;
+    const name = s.trainerName || 'Sin entrenador asignado';
+    const specialty = s.trainerSpecialty || 'Especialista en actividad física adaptada al perfil.';
+    const affinity = hasTrainer ? (s.trainerAffinity ?? 74) : 0;
     return { name, specialty, affinity, hasTrainer, initials: hasTrainer ? this.initials(name) : 'EN' };
   });
 
   protected readonly proposedNutritionist = computed(() => {
-    const name = this.coordSvc.state().nutritionistName || 'Sin nutricionista asignado';
-    const hasNutritionist = !!this.coordSvc.state().nutritionistName;
-    const specialty = this.coordSvc.state().nutritionistSpecialty || 'Especialista en nutrición deportiva y hábitos sostenibles.';
-    const f = this.form();
-    const affinity = hasNutritionist
-      ? this.computeAffinity(this.coordSvc.state().nutritionistSpecialty, [f.goal, f.dietPreference, f.sensitivities])
-      : 0;
+    const s = this.coordSvc.state();
+    const hasNutritionist = !!s.nutritionistName;
+    const name = s.nutritionistName || 'Sin nutricionista asignado';
+    const specialty = s.nutritionistSpecialty || 'Especialista en nutrición deportiva y hábitos sostenibles.';
+    const affinity = hasNutritionist ? (s.nutritionistAffinity ?? 74) : 0;
     return { name, specialty, affinity, hasNutritionist, initials: hasNutritionist ? this.initials(name) : 'NU' };
   });
 
@@ -117,6 +99,23 @@ export class OnboardingComponent {
   }
 
   nextStep(): void {
+    if (this.currentStep() === 4) {
+      this.isSubmitting.set(true);
+      this.http.post<MvpState>(`${API_BASE}/mvp/onboarding`, this.form()).subscribe({
+        next: (state) => {
+          this.coordSvc.setStateFromServer(state);
+          this.isSubmitting.set(false);
+          this.currentStep.set(5);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        },
+        error: () => {
+          this.isSubmitting.set(false);
+          this.currentStep.set(5);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        },
+      });
+      return;
+    }
     if (this.currentStep() < this.totalSteps) {
       this.currentStep.update(s => s + 1);
       window.scrollTo({ top: 0, behavior: 'smooth' });
