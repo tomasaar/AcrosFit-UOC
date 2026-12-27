@@ -99,10 +99,12 @@ export class AuthService {
     this.router.navigate([redirectTo]);
   }
 
-  /** Decodifica el payload del JWT (sin verificar firma — la verificación es del servidor). */
+  /** Decodifica el payload del JWT en UTF-8 (sin verificar firma — la verificación es del servidor). */
   private decodeUser(token: string): User {
     try {
-      const payload = JSON.parse(atob(token.split('.')[1]));
+      const base64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+      const bytes = Uint8Array.from(atob(base64), c => c.charCodeAt(0));
+      const payload = JSON.parse(new TextDecoder().decode(bytes));
       return {
         id:    payload.sub  ?? '',
         email: payload.email ?? '',
