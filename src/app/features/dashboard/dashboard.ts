@@ -73,13 +73,13 @@ export class DashboardComponent {
   // Estado compartido desde CoordinationService
   protected readonly state = this.coordSvc.state;
   protected readonly clientDisplayName = computed(
-    () => this.state().clientName || (this.authSvc.user()?.role === 'client' ? this.authSvc.user()?.name : undefined) || 'Persona asesorada',
+    () => this.state().clientName || (this.authSvc.user()?.role === 'client' ? this.authSvc.user()?.name : undefined) || 'Sin cliente asignado',
   );
   protected readonly trainerDisplayName = computed(
-    () => this.state().trainerName || (this.authSvc.user()?.role === 'trainer' ? this.authSvc.user()?.name : undefined) || 'Entrenador asignado',
+    () => this.state().trainerName || (this.authSvc.user()?.role === 'trainer' ? this.authSvc.user()?.name : undefined) || 'Sin entrenador asignado',
   );
   protected readonly nutritionistDisplayName = computed(
-    () => this.state().nutritionistName || (this.authSvc.user()?.role === 'nutritionist' ? this.authSvc.user()?.name : undefined) || 'Nutricionista asignado',
+    () => this.state().nutritionistName || (this.authSvc.user()?.role === 'nutritionist' ? this.authSvc.user()?.name : undefined) || 'Sin nutricionista asignado',
   );
   protected readonly clientFirstName = computed(() => this.clientDisplayName().split(' ')[0]);
   protected readonly workouts = computed(() => this.state().sessions);
@@ -97,7 +97,9 @@ export class DashboardComponent {
     Math.max(0, (this.state().weeklyTargetDays ?? 3) - this.workouts().length),
   );
 
-  protected readonly activeTab = signal<'workout' | 'nutrition' | 'audit' | 'admin-users'>('workout');
+  protected readonly activeTab = signal<'workout' | 'nutrition' | 'audit' | 'admin-users'>(
+    this.authSvc.user()?.role === 'admin' ? 'admin-users' : 'workout',
+  );
   protected readonly adminUsers = this.coordSvc.adminUsers;
   protected readonly confirmDeleteId = signal<string | null>(null);
 

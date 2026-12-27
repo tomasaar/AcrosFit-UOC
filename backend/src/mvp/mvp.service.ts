@@ -7,9 +7,8 @@ import { AuthUser } from '../auth/interfaces/auth-user.interface';
 export class MvpService {
   constructor(private readonly prisma: PrismaService) {}
 
-  private async resolveClientId(user: AuthUser): Promise<string> {
+  private async resolveClientId(user: AuthUser): Promise<string | null> {
     if (user.role === 'client') return user.sub;
-    // Para trainer, nutritionist o admin: busca el acompañamiento activo más reciente o el usuario Laura
     const acc = await this.prisma.accompaniment.findFirst({
       where:
         user.role === 'trainer'
@@ -20,9 +19,12 @@ export class MvpService {
       orderBy: { createdAt: 'desc' },
     });
     if (acc) return acc.clientId;
-    const laura = await this.prisma.user.findUnique({ where: { email: 'laura@acrosfit.es' } });
-    if (laura) return laura.id;
-    return user.sub;
+    const anyClient = await this.prisma.user.findFirst({
+      where: { role: UserRole.CLIENT },
+      orderBy: { createdAt: 'desc' },
+    });
+    if (anyClient) return anyClient.id;
+    return null;
   }
 
   private async ensureAccompanimentAndPlan(clientId: string) {
@@ -132,6 +134,21 @@ export class MvpService {
 
   async getState(user: AuthUser) {
     const clientId = await this.resolveClientId(user);
+    if (!clientId) {
+      return {
+        clientName: null,
+        trainerName: null,
+        nutritionistName: null,
+        teamStatus: 'active' as const,
+        planStatus: 'active' as const,
+        weeklyTargetDays: 3,
+        sessions: [],
+        nutrition: [],
+        checkIns: [],
+        proposals: [],
+        auditLog: [],
+      };
+    }
     const { acc, plan } = await this.ensureAccompanimentAndPlan(clientId);
 
     const clientProfile = await this.prisma.clientProfile.findUnique({ where: { userId: clientId } });
@@ -211,8 +228,8 @@ export class MvpService {
 
     return {
       clientName: acc.client.name,
-      trainerName: acc.trainer?.name ?? 'Marcos Vargas',
-      nutritionistName: acc.nutritionist?.name ?? 'Raquel Gómez',
+      trainerName: acc.trainer?.name ?? null,
+      nutritionistName: acc.nutritionist?.name ?? null,
       teamStatus: acc.status === AccompanimentStatus.ACTIVE ? 'active' : 'proposed',
       planStatus: proposals.some(p => p.status === 'pending') ? 'pending_approval' : 'active',
       weeklyTargetDays,
@@ -226,6 +243,7 @@ export class MvpService {
 
   async acceptTeam(user: AuthUser) {
     const clientId = await this.resolveClientId(user);
+    if (!clientId) return this.getState(user);
     const { acc } = await this.ensureAccompanimentAndPlan(clientId);
     await this.prisma.accompaniment.update({
       where: { id: acc.id },
@@ -236,6 +254,7 @@ export class MvpService {
 
   async toggleSession(user: AuthUser, sessionId: string) {
     const clientId = await this.resolveClientId(user);
+    if (!clientId) return this.getState(user);
     const { plan } = await this.ensureAccompanimentAndPlan(clientId);
     const sessions = plan.activityComponent ? JSON.parse(plan.activityComponent) : [];
     const updated = sessions.map((s: any) =>
@@ -250,6 +269,7 @@ export class MvpService {
 
   async createCheckIn(user: AuthUser, body: { energy: number; sleep: number; stress: string; barriers?: string }) {
     const clientId = await this.resolveClientId(user);
+    if (!clientId) return this.getState(user);
     const { acc } = await this.ensureAccompanimentAndPlan(clientId);
     await this.prisma.checkIn.create({
       data: {
@@ -264,6 +284,7 @@ export class MvpService {
 
   async createProposal(user: AuthUser, body: { targetSummary: string; reason: string; asRole?: string }) {
     const clientId = await this.resolveClientId(user);
+    if (!clientId) return this.getState(user);
     const { plan } = await this.ensureAccompanimentAndPlan(clientId);
     let proposerId = user.sub;
     if (user.role === 'admin' && body.asRole) {
