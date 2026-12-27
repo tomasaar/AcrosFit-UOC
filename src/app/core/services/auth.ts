@@ -66,16 +66,6 @@ export class AuthService {
     this.router.navigate(['/']);
   }
 
-  /** Inicia sesión real contra la API NestJS + Supabase usando las cuentas sembradas de evaluación. */
-  loginAsDemoRole(role: 'client' | 'trainer' | 'nutritionist'): Observable<AuthTokens> {
-    const emails = {
-      client: 'laura@acrosfit.es',
-      trainer: 'marcos@acrosfit.es',
-      nutritionist: 'raquel@acrosfit.es',
-    };
-    return this.login({ email: emails[role], password: 'AcrosFit!2027' });
-  }
-
   getToken(): string | null {
     return this._state().token;
   }
