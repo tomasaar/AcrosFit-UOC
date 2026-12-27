@@ -234,4 +234,46 @@ export class DashboardComponent {
   selectAssignedClient(clientId: string): void {
     this.coordSvc.selectClient(clientId);
   }
+
+  protected readonly onboardingSummary = computed(() => {
+    const ob = this.state().clientOnboarding;
+    if (!ob) return null;
+    const mapGoal: Record<string, string> = {
+      energy: 'Más energía y vitalidad',
+      strength: 'Ganar fuerza y tono muscular',
+      running: 'Carrera y resistencia cardiovascular',
+      habits: 'Hábitos saludables y control del estrés',
+    };
+    const mapTime: Record<string, string> = {
+      morning: 'Mañana',
+      afternoon: 'Tarde',
+      evening: 'Noche',
+    };
+    const mapPlace: Record<string, string> = {
+      home: 'En casa',
+      gym: 'Gimnasio',
+      outdoor: 'Al aire libre',
+      hybrid: 'Híbrido (casa + gimnasio)',
+    };
+    const mapWork: Record<string, string> = {
+      sedentary: 'Trabajo sedentario / oficina',
+      hybrid: 'Jornada híbrida',
+      active: 'Trabajo activo / físico',
+    };
+    const mapDiet: Record<string, string> = {
+      mediterranean: 'Dieta mediterránea',
+      vegetarian: 'Vegetariana',
+      vegan: 'Vegana / plant-based',
+      flexible: 'Flexible y equilibrada',
+    };
+    return {
+      goal: ob.goal ? (mapGoal[ob.goal] ?? ob.goal) : null,
+      weeklyDays: ob.weeklyDays,
+      timeSlot: ob.timeSlot ? (mapTime[ob.timeSlot] ?? ob.timeSlot) : null,
+      trainingPlace: ob.trainingPlace ? (mapPlace[ob.trainingPlace] ?? ob.trainingPlace) : null,
+      workContext: ob.workContext ? (mapWork[ob.workContext] ?? ob.workContext) : null,
+      dietPreference: ob.dietPreference ? (mapDiet[ob.dietPreference] ?? ob.dietPreference) : null,
+      sensitivities: ob.sensitivities,
+    };
+  });
 }

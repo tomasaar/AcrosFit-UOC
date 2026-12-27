@@ -181,22 +181,24 @@
     <article class="mvp-action-card">
       <span class="mvp-tag">CU-03 / CU-07 · Perfil y Contexto de {{ clientDisplayName() }}</span>
       <h2>Solicitud inicial y último Check-in</h2>
-      @if (state().clientOnboarding; as ob) {
+      @if (onboardingSummary(); as ob) {
+      <p class="ci-barriers" style="margin-bottom: 0.45rem;"><strong>1. Preferencias iniciales (Onboarding):</strong></p>
       <div class="ci-summary-pills" style="margin-bottom: 0.75rem;">
         @if (ob.goal) { <span>Objetivo: <strong>{{ ob.goal }}</strong></span> }
-        <span>Disponibilidad: <strong>{{ ob.weeklyDays }} días/sem</strong></span>
+        <span>Disponibilidad: <strong>{{ ob.weeklyDays }} días/semana</strong></span>
         @if (ob.timeSlot) { <span>Horario: <strong>{{ ob.timeSlot }}</strong></span> }
         @if (ob.trainingPlace) { <span>Lugar: <strong>{{ ob.trainingPlace }}</strong></span> }
         @if (ob.workContext) { <span>Jornada: <strong>{{ ob.workContext }}</strong></span> }
         @if (ob.dietPreference) { <span>Alimentación: <strong>{{ ob.dietPreference }}</strong></span> }
       </div>
       @if (ob.sensitivities) {
-      <p class="ci-barriers"><strong>Sensibilidades / restricciones:</strong> {{ ob.sensitivities }}</p>
+      <p class="ci-barriers" style="margin-bottom: 0.75rem;"><strong>Sensibilidades / restricciones:</strong> {{ ob.sensitivities }}</p>
       }
       } @else {
       <p class="ci-barriers">Aún no hay una persona asesorada asignada en tu equipo.</p>
       }
       @if (latestCheckIn(); as ci) {
+      <p class="ci-barriers" style="margin-bottom: 0.45rem;"><strong>2. Último Check-in semanal:</strong></p>
       <div class="ci-summary-pills">
         <span>Energía: <strong>{{ ci.energy }}/5</strong></span>
         <span>Descanso: <strong>{{ ci.sleep }}/5</strong></span>
