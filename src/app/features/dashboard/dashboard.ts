@@ -194,7 +194,7 @@ export class DashboardComponent {
       ];
     }
     return [
-      'Tostada integral + AOVE + 2 huevos',
+      'Tostada integral + aceite de oliva + 2 huevos',
       'Porridge avena sin lactosa + frutos rojos',
       'Salmón a la plancha + quinoa + brócoli',
       'Lubina al horno + patata asada + judías',
