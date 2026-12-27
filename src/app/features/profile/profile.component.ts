@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { ChangeDetectorRef, Component, computed, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { LucideAngularModule } from 'lucide-angular';
@@ -25,6 +25,7 @@ export interface ProfileData {
 })
 export class ProfileComponent implements OnInit {
   private readonly http = inject(HttpClient);
+  private readonly cdr = inject(ChangeDetectorRef);
   protected readonly authSvc = inject(AuthService);
   private readonly coordSvc = inject(CoordinationService);
 
@@ -62,6 +63,7 @@ export class ProfileComponent implements OnInit {
           ...p,
           weeklyDays: Number(p.weeklyDays ?? this.profileForm.weeklyDays),
         };
+        this.cdr.markForCheck();
       },
       error: () => {
         // Fallback already populated from active user session
@@ -86,6 +88,7 @@ export class ProfileComponent implements OnInit {
         }
         this.coordSvc.loadState();
         this.saveSuccess.set(true);
+        this.cdr.markForCheck();
         setTimeout(() => this.saveSuccess.set(false), 3500);
       },
     });
