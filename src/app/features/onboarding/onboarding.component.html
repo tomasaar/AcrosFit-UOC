@@ -358,8 +358,10 @@
               {{ proposedTrainer().specialty }}
             </p>
             <div class="match-meta">
-              <span>Colegiado Nº 58.412</span>
-              <span class="match-affinity">98% Afinidad con tu perfil</span>
+              <span>{{ proposedTrainer().hasTrainer ? 'Profesional verificado' : 'Pendiente de registro' }}</span>
+              @if (proposedTrainer().hasTrainer) {
+                <span class="match-affinity">{{ proposedTrainer().affinity }}% Afinidad con tu perfil</span>
+              }
             </div>
           </article>
 
@@ -376,8 +378,10 @@
               {{ proposedNutritionist().specialty }}
             </p>
             <div class="match-meta">
-              <span>Colegiada Nº MAD-00892</span>
-              <span class="match-affinity">96% Afinidad con tu perfil</span>
+              <span>{{ proposedNutritionist().hasNutritionist ? 'Profesional verificado' : 'Pendiente de registro' }}</span>
+              @if (proposedNutritionist().hasNutritionist) {
+                <span class="match-affinity">{{ proposedNutritionist().affinity }}% Afinidad con tu perfil</span>
+              }
             </div>
           </article>
         </div>

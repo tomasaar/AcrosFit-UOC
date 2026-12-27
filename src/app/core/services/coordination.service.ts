@@ -79,6 +79,7 @@ export interface MvpState {
   trainerSpecialty?: string | null;
   nutritionistName?: string | null;
   nutritionistSpecialty?: string | null;
+  teamCompatibility?: number;
   clientOnboarding?: ClientOnboardingSummary | null;
   teamStatus: 'proposed' | 'active';
   planStatus: 'active' | 'pending_approval';

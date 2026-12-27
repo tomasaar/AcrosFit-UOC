@@ -118,9 +118,9 @@
   <section class="mvp-action-card" aria-label="Decisión de asignación de equipo">
     <div class="mvp-card-head">
       <div>
-        <span class="mvp-tag">CU-04 · Propuesta explicable de equipo (94% compatibilidad)</span>
+        <span class="mvp-tag">CU-04 · Propuesta explicable de equipo ({{ state().teamCompatibility || 74 }}% compatibilidad)</span>
         <h2>Tu equipo recomendado: {{ trainerDisplayName() }} y {{ nutritionistDisplayName() }}</h2>
-        <p>Seleccionados según tu objetivo de fuerza + carrera progresiva y disponibilidad híbrida.</p>
+        <p>Seleccionados según tu objetivo declarado y disponibilidad de {{ state().weeklyTargetDays }} días/semana.</p>
       </div>
       <button type="button" class="btn-primary-action" (click)="confirmTeamAssignment()">
         <lucide-icon name="check" [size]="16" />

@@ -121,6 +121,19 @@ export class MvpService {
     return { acc, plan };
   }
 
+  private computeAffinity(specialty: string | null | undefined, clientContextText: string): number {
+    if (!specialty) return 0;
+    const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const spec = norm(specialty);
+    const tokens = norm(clientContextText)
+      .split(/[\s,.;:/()_-]+/)
+      .filter((t) => t.length >= 4);
+    const matches = tokens.filter((t) => spec.includes(t)).length;
+    if (matches >= 2) return 95;
+    if (matches === 1) return 86;
+    return 74;
+  }
+
   async getState(user: AuthUser) {
     const clientId = await this.resolveClientId(user);
     if (!clientId) {
@@ -216,12 +229,22 @@ export class MvpService {
       })),
     ];
 
+    const trainerSpec = acc.trainer?.professionalProfile?.specialty ?? null;
+    const nutritionistSpec = acc.nutritionist?.professionalProfile?.specialty ?? null;
+    const trainerAffinity = this.computeAffinity(trainerSpec, `${prefs.goal ?? ''} ${prefs.workContext ?? ''} ${prefs.trainingPlace ?? ''}`);
+    const nutritionistAffinity = this.computeAffinity(nutritionistSpec, `${prefs.goal ?? ''} ${prefs.dietPreference ?? ''} ${prefs.sensitivities ?? ''}`);
+    const activeAffinities = [trainerAffinity, nutritionistAffinity].filter((a) => a > 0);
+    const teamCompatibility = activeAffinities.length
+      ? Math.round(activeAffinities.reduce((a, b) => a + b, 0) / activeAffinities.length)
+      : 0;
+
     return {
       clientName: acc.client.name,
       trainerName: acc.trainer?.name ?? null,
-      trainerSpecialty: acc.trainer?.professionalProfile?.specialty ?? null,
+      trainerSpecialty: trainerSpec,
       nutritionistName: acc.nutritionist?.name ?? null,
-      nutritionistSpecialty: acc.nutritionist?.professionalProfile?.specialty ?? null,
+      nutritionistSpecialty: nutritionistSpec,
+      teamCompatibility,
       clientOnboarding: {
         goal: prefs.goal ?? null,
         weeklyDays: weeklyTargetDays,
