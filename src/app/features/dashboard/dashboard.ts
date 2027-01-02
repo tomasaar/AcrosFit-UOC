@@ -107,6 +107,12 @@ export class DashboardComponent {
         : 'workout',
   );
   protected readonly adminUsers = this.coordSvc.adminUsers;
+  protected readonly userRoleFilter = signal<'all' | 'client' | 'trainer' | 'nutritionist'>('all');
+  protected readonly filteredAdminUsers = computed(() => {
+    const f = this.userRoleFilter();
+    const all = this.adminUsers();
+    return f === 'all' ? all : all.filter(u => u.role === f);
+  });
   protected readonly confirmDeleteId = signal<string | null>(null);
 
   // Check-in modal (Persona asesorada)

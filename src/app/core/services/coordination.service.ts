@@ -60,6 +60,8 @@ export interface AdminUser {
   role: 'client' | 'trainer' | 'nutritionist' | 'admin';
   isBlocked: boolean;
   createdAt: string;
+  detail?: string | null;
+  relations?: string[];
 }
 
 export interface ClientOnboardingSummary {

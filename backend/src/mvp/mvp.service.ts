@@ -574,16 +574,58 @@ export class MvpService {
         role: true,
         isBlocked: true,
         createdAt: true,
+        clientProfile: { select: { objectives: true } },
+        professionalProfile: { select: { specialty: true } },
+        asClient: {
+          include: {
+            trainer: { select: { name: true } },
+            nutritionist: { select: { name: true } },
+          },
+        },
+        asTrainer: {
+          include: { client: { select: { name: true } } },
+        },
+        asNutritionist: {
+          include: { client: { select: { name: true } } },
+        },
       },
     });
-    return users.map((u) => ({
-      id: u.id,
-      email: u.email,
-      name: u.name,
-      role: u.role.toLowerCase() as 'client' | 'trainer' | 'nutritionist' | 'admin',
-      isBlocked: u.isBlocked,
-      createdAt: u.createdAt.toISOString(),
-    }));
+    return users.map((u) => {
+      const role = u.role.toLowerCase() as 'client' | 'trainer' | 'nutritionist' | 'admin';
+      let detail: string | null = null;
+      let relations: string[] = [];
+
+      if (role === 'client') {
+        detail = u.clientProfile?.objectives || null;
+        const acc = u.asClient[0];
+        if (acc) {
+          relations = [
+            `Entrenador: ${acc.trainer?.name ?? 'Sin asignar'}`,
+            `Nutricionista: ${acc.nutritionist?.name ?? 'Sin asignar'}`,
+          ];
+        }
+      } else if (role === 'trainer') {
+        detail = u.professionalProfile?.specialty || null;
+        relations = u.asTrainer.map((a) => a.client.name);
+      } else if (role === 'nutritionist') {
+        detail = u.professionalProfile?.specialty || null;
+        relations = u.asNutritionist.map((a) => a.client.name);
+      } else {
+        detail = 'Supervisión global y control de accesos';
+        relations = ['Todos los perfiles'];
+      }
+
+      return {
+        id: u.id,
+        email: u.email,
+        name: u.name,
+        role,
+        isBlocked: u.isBlocked,
+        createdAt: u.createdAt.toISOString(),
+        detail,
+        relations,
+      };
+    });
   }
 
   async toggleBlockUser(admin: AuthUser, targetUserId: string) {

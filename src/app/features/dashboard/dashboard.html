@@ -419,8 +419,8 @@
     </button>
     @if (isMasterAdmin()) {
     <button type="button" class="tab-btn" [class.active]="activeTab() === 'admin-users'" (click)="openAdminUsersTab()">
-      <lucide-icon name="shield-check" [size]="18" />
-      <span>Gestión de Perfiles ({{ adminUsers().length }})</span>
+      <lucide-icon name="users" [size]="18" />
+      <span>Usuarios ({{ adminUsers().length }})</span>
     </button>
     }
   </nav>
@@ -488,14 +488,14 @@
   </section>
   }
 
-  <!-- CONTENIDO: Tab 4 - Gestión de Perfiles (Solo Perfil Maestro) -->
+  <!-- CONTENIDO: Tab 4 - Módulo Usuarios: Tabla Maestra de Detalle (Solo Perfil Maestro) -->
   @if (isMasterAdmin() && activeTab() === 'admin-users') {
-  <section class="tab-panel" aria-label="Gestión administrativa de perfiles">
+  <section class="tab-panel" aria-label="Módulo Usuarios - Tabla Maestra de Detalle">
     <div class="panel-intro">
       <div>
-        <h2 class="panel-title">Gestión de Perfiles Registrados (Perfil Maestro)</h2>
+        <h2 class="panel-title">Módulo Usuarios · Tabla Maestra de Detalle</h2>
         <p class="panel-desc">
-          Supervisa todas las cuentas registradas en Supabase y decide si bloquear, desbloquear o eliminar un perfil.
+          Listado completo de usuarios en Supabase, su tipo de perfil, especialidad u objetivo y sus relaciones activas de asesoría.
         </p>
       </div>
       <button type="button" class="btn-toggle-session" (click)="openAdminUsersTab()">
@@ -504,53 +504,92 @@
       </button>
     </div>
 
-    <div class="sessions-list">
-      @for (u of adminUsers(); track u.id) {
-      <article class="session-card" [class.done]="!u.isBlocked">
-        <div class="session-main">
-          <div class="session-day-col">
-            <span class="session-day">{{ u.role === 'admin' ? 'Maestro' : (u.role === 'trainer' ? 'Entrenador' : (u.role
-              === 'nutritionist' ? 'Nutricionista' : 'Cliente')) }}</span>
-            <span class="session-type">{{ u.isBlocked ? 'Bloqueado' : 'Activo' }}</span>
-          </div>
-          <div class="session-details">
-            <div class="session-heading">
-              <h3 class="session-title">{{ u.name }}</h3>
-              <span class="session-duration">{{ u.email }}</span>
-            </div>
-            <p class="session-notes">
-              <lucide-icon name="clock" [size]="14" />
-              <span>Alta: {{ u.createdAt | date:'short' }}</span>
-            </p>
-          </div>
-        </div>
+    <div class="switcher-pills" style="margin-bottom: 1rem;">
+      <button type="button" class="switcher-pill" [class.active]="userRoleFilter() === 'all'" (click)="userRoleFilter.set('all')">
+        <span>Todos ({{ adminUsers().length }})</span>
+      </button>
+      <button type="button" class="switcher-pill" [class.active]="userRoleFilter() === 'client'" (click)="userRoleFilter.set('client')">
+        <span>Asesorados</span>
+      </button>
+      <button type="button" class="switcher-pill" [class.active]="userRoleFilter() === 'trainer'" (click)="userRoleFilter.set('trainer')">
+        <span>Entrenadores</span>
+      </button>
+      <button type="button" class="switcher-pill" [class.active]="userRoleFilter() === 'nutritionist'" (click)="userRoleFilter.set('nutritionist')">
+        <span>Nutricionistas</span>
+      </button>
+    </div>
 
-        @if (u.role !== 'admin') {
-        <div style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
-          <button type="button" class="btn-toggle-session" [class.checked]="u.isBlocked"
-            (click)="toggleBlockAdminUser(u.id)">
-            <span>{{ u.isBlocked ? 'Desbloquear' : 'Bloquear' }}</span>
-          </button>
-          @if (confirmDeleteId() === u.id) {
-          <button type="button" class="btn-toggle-session" style="background:#dc2626;color:#fff;border-color:#dc2626;"
-            (click)="confirmDeleteAdminUser(u.id)">
-            <span>Confirmar eliminación</span>
-          </button>
-          <button type="button" class="btn-toggle-session" (click)="cancelDeleteAdminUser()">
-            <span>Cancelar</span>
-          </button>
-          } @else {
-          <button type="button" class="btn-toggle-session" style="color:#dc2626;border-color:#fca5a5;"
-            (click)="requestDeleteAdminUser(u.id)">
-            <span>Eliminar</span>
-          </button>
+    <div style="overflow-x:auto; border:1px solid rgba(148,163,184,0.28); border-radius:14px;">
+      <table style="width:100%; border-collapse:collapse; font-size:0.88rem; text-align:left;">
+        <thead>
+          <tr style="background:rgba(15,76,92,0.12); border-bottom:1px solid rgba(148,163,184,0.28);">
+            <th style="padding:0.75rem 0.9rem;">Usuario</th>
+            <th style="padding:0.75rem 0.9rem;">Tipo de perfil</th>
+            <th style="padding:0.75rem 0.9rem;">Asesoría (Quién lo asesora / Clientes)</th>
+            <th style="padding:0.75rem 0.9rem;">Estado</th>
+            <th style="padding:0.75rem 0.9rem;">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (u of filteredAdminUsers(); track u.id) {
+          <tr style="border-bottom:1px solid rgba(148,163,184,0.18);">
+            <td style="padding:0.75rem 0.9rem;">
+              <strong>{{ u.name }}</strong>
+              <div style="font-size:0.8rem; opacity:0.78;">{{ u.email }}</div>
+              <div style="font-size:0.74rem; opacity:0.65;">Alta: {{ u.createdAt | date:'short' }}</div>
+            </td>
+            <td style="padding:0.75rem 0.9rem;">
+              <span class="pro-pill" [ngClass]="u.role === 'nutritionist' ? 'nutritionist-pill' : 'trainer-pill'">
+                {{ u.role === 'admin' ? 'Maestro' : (u.role === 'trainer' ? 'Entrenador/a' : (u.role === 'nutritionist' ? 'Nutricionista' : 'Persona asesorada')) }}
+              </span>
+              @if (u.detail) {
+              <div style="font-size:0.78rem; opacity:0.8; margin-top:0.3rem;">{{ u.detail }}</div>
+              }
+            </td>
+            <td style="padding:0.75rem 0.9rem;">
+              @if ((u.relations?.length ?? 0) > 0) {
+                @for (rel of u.relations; track rel) {
+                <div style="font-size:0.82rem; line-height:1.4;">• {{ rel }}</div>
+                }
+              } @else {
+                <span style="font-size:0.8rem; opacity:0.65;">Sin asignaciones todavía</span>
+              }
+            </td>
+            <td style="padding:0.75rem 0.9rem;">
+              <span style="font-weight:600;" [style.color]="u.isBlocked ? '#dc2626' : '#10b981'">
+                {{ u.isBlocked ? 'Bloqueado' : 'Activo' }}
+              </span>
+            </td>
+            <td style="padding:0.75rem 0.9rem;">
+              @if (u.role !== 'admin') {
+              <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+                <button type="button" class="btn-toggle-session" [class.checked]="u.isBlocked"
+                  (click)="toggleBlockAdminUser(u.id)">
+                  <span>{{ u.isBlocked ? 'Desbloquear' : 'Bloquear' }}</span>
+                </button>
+                @if (confirmDeleteId() === u.id) {
+                <button type="button" class="btn-toggle-session" style="background:#dc2626;color:#fff;border-color:#dc2626;"
+                  (click)="confirmDeleteAdminUser(u.id)">
+                  <span>Confirmar</span>
+                </button>
+                <button type="button" class="btn-toggle-session" (click)="cancelDeleteAdminUser()">
+                  <span>Cancelar</span>
+                </button>
+                } @else {
+                <button type="button" class="btn-toggle-session" style="color:#dc2626;border-color:#fca5a5;"
+                  (click)="requestDeleteAdminUser(u.id)">
+                  <span>Eliminar</span>
+                </button>
+                }
+              </div>
+              } @else {
+              <span style="font-size:0.8rem; opacity:0.75;">Protegido</span>
+              }
+            </td>
+          </tr>
           }
-        </div>
-        } @else {
-        <span class="pro-pill trainer-pill">Cuenta Maestro</span>
-        }
-      </article>
-      }
+        </tbody>
+      </table>
     </div>
   </section>
   }
@@ -594,14 +633,14 @@
   </section>
   }
 
-  <!-- CONTENIDO: Tab 4 - Gestión de Perfiles (Solo Perfil Maestro) -->
+  <!-- CONTENIDO: Tab 4 - Módulo Usuarios: Tabla Maestra de Detalle (Solo Perfil Maestro) -->
   @if (isMasterAdmin() && activeTab() === 'admin-users') {
-  <section class="tab-panel" aria-label="Gestión administrativa de perfiles">
+  <section class="tab-panel" aria-label="Módulo Usuarios - Tabla Maestra de Detalle">
     <div class="panel-intro">
       <div>
-        <h2 class="panel-title">Gestión de Perfiles Registrados (Perfil Maestro)</h2>
+        <h2 class="panel-title">Módulo Usuarios · Tabla Maestra de Detalle</h2>
         <p class="panel-desc">
-          Supervisa todas las cuentas registradas en Supabase y decide si bloquear, desbloquear o eliminar un perfil.
+          Listado completo de usuarios en Supabase, su tipo de perfil, especialidad u objetivo y sus relaciones activas de asesoría.
         </p>
       </div>
       <button type="button" class="btn-toggle-session" (click)="openAdminUsersTab()">
@@ -610,53 +649,92 @@
       </button>
     </div>
 
-    <div class="sessions-list">
-      @for (u of adminUsers(); track u.id) {
-      <article class="session-card" [class.done]="!u.isBlocked">
-        <div class="session-main">
-          <div class="session-day-col">
-            <span class="session-day">{{ u.role === 'admin' ? 'Maestro' : (u.role === 'trainer' ? 'Entrenador' : (u.role
-              === 'nutritionist' ? 'Nutricionista' : 'Cliente')) }}</span>
-            <span class="session-type">{{ u.isBlocked ? 'Bloqueado' : 'Activo' }}</span>
-          </div>
-          <div class="session-details">
-            <div class="session-heading">
-              <h3 class="session-title">{{ u.name }}</h3>
-              <span class="session-duration">{{ u.email }}</span>
-            </div>
-            <p class="session-notes">
-              <lucide-icon name="clock" [size]="14" />
-              <span>Alta: {{ u.createdAt | date:'short' }}</span>
-            </p>
-          </div>
-        </div>
+    <div class="switcher-pills" style="margin-bottom: 1rem;">
+      <button type="button" class="switcher-pill" [class.active]="userRoleFilter() === 'all'" (click)="userRoleFilter.set('all')">
+        <span>Todos ({{ adminUsers().length }})</span>
+      </button>
+      <button type="button" class="switcher-pill" [class.active]="userRoleFilter() === 'client'" (click)="userRoleFilter.set('client')">
+        <span>Asesorados</span>
+      </button>
+      <button type="button" class="switcher-pill" [class.active]="userRoleFilter() === 'trainer'" (click)="userRoleFilter.set('trainer')">
+        <span>Entrenadores</span>
+      </button>
+      <button type="button" class="switcher-pill" [class.active]="userRoleFilter() === 'nutritionist'" (click)="userRoleFilter.set('nutritionist')">
+        <span>Nutricionistas</span>
+      </button>
+    </div>
 
-        @if (u.role !== 'admin') {
-        <div style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
-          <button type="button" class="btn-toggle-session" [class.checked]="u.isBlocked"
-            (click)="toggleBlockAdminUser(u.id)">
-            <span>{{ u.isBlocked ? 'Desbloquear' : 'Bloquear' }}</span>
-          </button>
-          @if (confirmDeleteId() === u.id) {
-          <button type="button" class="btn-toggle-session" style="background:#dc2626;color:#fff;border-color:#dc2626;"
-            (click)="confirmDeleteAdminUser(u.id)">
-            <span>Confirmar eliminación</span>
-          </button>
-          <button type="button" class="btn-toggle-session" (click)="cancelDeleteAdminUser()">
-            <span>Cancelar</span>
-          </button>
-          } @else {
-          <button type="button" class="btn-toggle-session" style="color:#dc2626;border-color:#fca5a5;"
-            (click)="requestDeleteAdminUser(u.id)">
-            <span>Eliminar</span>
-          </button>
+    <div style="overflow-x:auto; border:1px solid rgba(148,163,184,0.28); border-radius:14px;">
+      <table style="width:100%; border-collapse:collapse; font-size:0.88rem; text-align:left;">
+        <thead>
+          <tr style="background:rgba(15,76,92,0.12); border-bottom:1px solid rgba(148,163,184,0.28);">
+            <th style="padding:0.75rem 0.9rem;">Usuario</th>
+            <th style="padding:0.75rem 0.9rem;">Tipo de perfil</th>
+            <th style="padding:0.75rem 0.9rem;">Asesoría (Quién lo asesora / Clientes)</th>
+            <th style="padding:0.75rem 0.9rem;">Estado</th>
+            <th style="padding:0.75rem 0.9rem;">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (u of filteredAdminUsers(); track u.id) {
+          <tr style="border-bottom:1px solid rgba(148,163,184,0.18);">
+            <td style="padding:0.75rem 0.9rem;">
+              <strong>{{ u.name }}</strong>
+              <div style="font-size:0.8rem; opacity:0.78;">{{ u.email }}</div>
+              <div style="font-size:0.74rem; opacity:0.65;">Alta: {{ u.createdAt | date:'short' }}</div>
+            </td>
+            <td style="padding:0.75rem 0.9rem;">
+              <span class="pro-pill" [ngClass]="u.role === 'nutritionist' ? 'nutritionist-pill' : 'trainer-pill'">
+                {{ u.role === 'admin' ? 'Maestro' : (u.role === 'trainer' ? 'Entrenador/a' : (u.role === 'nutritionist' ? 'Nutricionista' : 'Persona asesorada')) }}
+              </span>
+              @if (u.detail) {
+              <div style="font-size:0.78rem; opacity:0.8; margin-top:0.3rem;">{{ u.detail }}</div>
+              }
+            </td>
+            <td style="padding:0.75rem 0.9rem;">
+              @if ((u.relations?.length ?? 0) > 0) {
+                @for (rel of u.relations; track rel) {
+                <div style="font-size:0.82rem; line-height:1.4;">• {{ rel }}</div>
+                }
+              } @else {
+                <span style="font-size:0.8rem; opacity:0.65;">Sin asignaciones todavía</span>
+              }
+            </td>
+            <td style="padding:0.75rem 0.9rem;">
+              <span style="font-weight:600;" [style.color]="u.isBlocked ? '#dc2626' : '#10b981'">
+                {{ u.isBlocked ? 'Bloqueado' : 'Activo' }}
+              </span>
+            </td>
+            <td style="padding:0.75rem 0.9rem;">
+              @if (u.role !== 'admin') {
+              <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+                <button type="button" class="btn-toggle-session" [class.checked]="u.isBlocked"
+                  (click)="toggleBlockAdminUser(u.id)">
+                  <span>{{ u.isBlocked ? 'Desbloquear' : 'Bloquear' }}</span>
+                </button>
+                @if (confirmDeleteId() === u.id) {
+                <button type="button" class="btn-toggle-session" style="background:#dc2626;color:#fff;border-color:#dc2626;"
+                  (click)="confirmDeleteAdminUser(u.id)">
+                  <span>Confirmar</span>
+                </button>
+                <button type="button" class="btn-toggle-session" (click)="cancelDeleteAdminUser()">
+                  <span>Cancelar</span>
+                </button>
+                } @else {
+                <button type="button" class="btn-toggle-session" style="color:#dc2626;border-color:#fca5a5;"
+                  (click)="requestDeleteAdminUser(u.id)">
+                  <span>Eliminar</span>
+                </button>
+                }
+              </div>
+              } @else {
+              <span style="font-size:0.8rem; opacity:0.75;">Protegido</span>
+              }
+            </td>
+          </tr>
           }
-        </div>
-        } @else {
-        <span class="pro-pill trainer-pill">Cuenta Maestro</span>
-        }
-      </article>
-      }
+        </tbody>
+      </table>
     </div>
   </section>
   }
@@ -705,14 +783,14 @@
   </section>
   }
 
-  <!-- CONTENIDO: Tab 4 - Gestión de Perfiles (Solo Perfil Maestro) -->
+  <!-- CONTENIDO: Tab 4 - Módulo Usuarios: Tabla Maestra de Detalle (Solo Perfil Maestro) -->
   @if (isMasterAdmin() && activeTab() === 'admin-users') {
-  <section class="tab-panel" aria-label="Gestión administrativa de perfiles">
+  <section class="tab-panel" aria-label="Módulo Usuarios - Tabla Maestra de Detalle">
     <div class="panel-intro">
       <div>
-        <h2 class="panel-title">Gestión de Perfiles Registrados (Perfil Maestro)</h2>
+        <h2 class="panel-title">Módulo Usuarios · Tabla Maestra de Detalle</h2>
         <p class="panel-desc">
-          Supervisa todas las cuentas registradas en Supabase y decide si bloquear, desbloquear o eliminar un perfil.
+          Listado completo de usuarios en Supabase, su tipo de perfil, especialidad u objetivo y sus relaciones activas de asesoría.
         </p>
       </div>
       <button type="button" class="btn-toggle-session" (click)="openAdminUsersTab()">
@@ -721,53 +799,92 @@
       </button>
     </div>
 
-    <div class="sessions-list">
-      @for (u of adminUsers(); track u.id) {
-      <article class="session-card" [class.done]="!u.isBlocked">
-        <div class="session-main">
-          <div class="session-day-col">
-            <span class="session-day">{{ u.role === 'admin' ? 'Maestro' : (u.role === 'trainer' ? 'Entrenador' : (u.role
-              === 'nutritionist' ? 'Nutricionista' : 'Cliente')) }}</span>
-            <span class="session-type">{{ u.isBlocked ? 'Bloqueado' : 'Activo' }}</span>
-          </div>
-          <div class="session-details">
-            <div class="session-heading">
-              <h3 class="session-title">{{ u.name }}</h3>
-              <span class="session-duration">{{ u.email }}</span>
-            </div>
-            <p class="session-notes">
-              <lucide-icon name="clock" [size]="14" />
-              <span>Alta: {{ u.createdAt | date:'short' }}</span>
-            </p>
-          </div>
-        </div>
+    <div class="switcher-pills" style="margin-bottom: 1rem;">
+      <button type="button" class="switcher-pill" [class.active]="userRoleFilter() === 'all'" (click)="userRoleFilter.set('all')">
+        <span>Todos ({{ adminUsers().length }})</span>
+      </button>
+      <button type="button" class="switcher-pill" [class.active]="userRoleFilter() === 'client'" (click)="userRoleFilter.set('client')">
+        <span>Asesorados</span>
+      </button>
+      <button type="button" class="switcher-pill" [class.active]="userRoleFilter() === 'trainer'" (click)="userRoleFilter.set('trainer')">
+        <span>Entrenadores</span>
+      </button>
+      <button type="button" class="switcher-pill" [class.active]="userRoleFilter() === 'nutritionist'" (click)="userRoleFilter.set('nutritionist')">
+        <span>Nutricionistas</span>
+      </button>
+    </div>
 
-        @if (u.role !== 'admin') {
-        <div style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
-          <button type="button" class="btn-toggle-session" [class.checked]="u.isBlocked"
-            (click)="toggleBlockAdminUser(u.id)">
-            <span>{{ u.isBlocked ? 'Desbloquear' : 'Bloquear' }}</span>
-          </button>
-          @if (confirmDeleteId() === u.id) {
-          <button type="button" class="btn-toggle-session" style="background:#dc2626;color:#fff;border-color:#dc2626;"
-            (click)="confirmDeleteAdminUser(u.id)">
-            <span>Confirmar eliminación</span>
-          </button>
-          <button type="button" class="btn-toggle-session" (click)="cancelDeleteAdminUser()">
-            <span>Cancelar</span>
-          </button>
-          } @else {
-          <button type="button" class="btn-toggle-session" style="color:#dc2626;border-color:#fca5a5;"
-            (click)="requestDeleteAdminUser(u.id)">
-            <span>Eliminar</span>
-          </button>
+    <div style="overflow-x:auto; border:1px solid rgba(148,163,184,0.28); border-radius:14px;">
+      <table style="width:100%; border-collapse:collapse; font-size:0.88rem; text-align:left;">
+        <thead>
+          <tr style="background:rgba(15,76,92,0.12); border-bottom:1px solid rgba(148,163,184,0.28);">
+            <th style="padding:0.75rem 0.9rem;">Usuario</th>
+            <th style="padding:0.75rem 0.9rem;">Tipo de perfil</th>
+            <th style="padding:0.75rem 0.9rem;">Asesoría (Quién lo asesora / Clientes)</th>
+            <th style="padding:0.75rem 0.9rem;">Estado</th>
+            <th style="padding:0.75rem 0.9rem;">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (u of filteredAdminUsers(); track u.id) {
+          <tr style="border-bottom:1px solid rgba(148,163,184,0.18);">
+            <td style="padding:0.75rem 0.9rem;">
+              <strong>{{ u.name }}</strong>
+              <div style="font-size:0.8rem; opacity:0.78;">{{ u.email }}</div>
+              <div style="font-size:0.74rem; opacity:0.65;">Alta: {{ u.createdAt | date:'short' }}</div>
+            </td>
+            <td style="padding:0.75rem 0.9rem;">
+              <span class="pro-pill" [ngClass]="u.role === 'nutritionist' ? 'nutritionist-pill' : 'trainer-pill'">
+                {{ u.role === 'admin' ? 'Maestro' : (u.role === 'trainer' ? 'Entrenador/a' : (u.role === 'nutritionist' ? 'Nutricionista' : 'Persona asesorada')) }}
+              </span>
+              @if (u.detail) {
+              <div style="font-size:0.78rem; opacity:0.8; margin-top:0.3rem;">{{ u.detail }}</div>
+              }
+            </td>
+            <td style="padding:0.75rem 0.9rem;">
+              @if ((u.relations?.length ?? 0) > 0) {
+                @for (rel of u.relations; track rel) {
+                <div style="font-size:0.82rem; line-height:1.4;">• {{ rel }}</div>
+                }
+              } @else {
+                <span style="font-size:0.8rem; opacity:0.65;">Sin asignaciones todavía</span>
+              }
+            </td>
+            <td style="padding:0.75rem 0.9rem;">
+              <span style="font-weight:600;" [style.color]="u.isBlocked ? '#dc2626' : '#10b981'">
+                {{ u.isBlocked ? 'Bloqueado' : 'Activo' }}
+              </span>
+            </td>
+            <td style="padding:0.75rem 0.9rem;">
+              @if (u.role !== 'admin') {
+              <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+                <button type="button" class="btn-toggle-session" [class.checked]="u.isBlocked"
+                  (click)="toggleBlockAdminUser(u.id)">
+                  <span>{{ u.isBlocked ? 'Desbloquear' : 'Bloquear' }}</span>
+                </button>
+                @if (confirmDeleteId() === u.id) {
+                <button type="button" class="btn-toggle-session" style="background:#dc2626;color:#fff;border-color:#dc2626;"
+                  (click)="confirmDeleteAdminUser(u.id)">
+                  <span>Confirmar</span>
+                </button>
+                <button type="button" class="btn-toggle-session" (click)="cancelDeleteAdminUser()">
+                  <span>Cancelar</span>
+                </button>
+                } @else {
+                <button type="button" class="btn-toggle-session" style="color:#dc2626;border-color:#fca5a5;"
+                  (click)="requestDeleteAdminUser(u.id)">
+                  <span>Eliminar</span>
+                </button>
+                }
+              </div>
+              } @else {
+              <span style="font-size:0.8rem; opacity:0.75;">Protegido</span>
+              }
+            </td>
+          </tr>
           }
-        </div>
-        } @else {
-        <span class="pro-pill trainer-pill">Cuenta Maestro</span>
-        }
-      </article>
-      }
+        </tbody>
+      </table>
     </div>
   </section>
   }
